@@ -1599,7 +1599,7 @@ def menu():
         print(f"{BG}{B}  M A I N   M E N U  {D}")
         print(f"{BG}{'─' * w}{D}")
         print(f"{G}[1]{D} Admin Panel Finder  {BG}(200 OK only • fast){D}")
-        print(f"{G}[2]{D} Vulnerability Scanner {BG}(URL/File + Crawl + Forms){D}")
+        print(f"{G}[2]{D} Vulnerability Scanner {BG}(URL Only){D}")
         print(f"{G}[3]{D} Deface Page Maker")
         print(f"{G}[4]{D} Hacking Toolkit      {BG}(39 tools){D}")
         print(f"{R}[0]{D} Exit")
