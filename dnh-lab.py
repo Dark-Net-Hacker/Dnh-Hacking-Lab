@@ -1,0 +1,1096 @@
+#!/usr/bin/env python3
+# ============================================================
+#   DNH HACKING LAB  •  Termux Matrix Edition  •  v3.3
+#   Green Matrix Theme  •  Non-Root  •  Single File
+#   For your own labs / scoped targets only.
+# ============================================================
+import os, sys, time, socket, shutil, subprocess, threading, random
+import concurrent.futures
+from datetime import datetime
+
+try:
+    import requests
+    from colorama import Fore, Style, init
+    init(autoreset=True)
+except ImportError:
+    os.system("pip install requests colorama -q")
+    import requests
+    from colorama import Fore, Style, init
+    init(autoreset=True)
+
+import urllib3
+urllib3.disable_warnings()
+
+# ---------- Matrix GREEN palette ----------
+G  = Fore.GREEN
+BG = Fore.LIGHTGREEN_EX
+C  = Fore.CYAN
+Y  = Fore.YELLOW
+R  = Fore.RED
+W  = Fore.WHITE
+B  = Style.BRIGHT
+D  = Style.RESET_ALL
+
+# ============================================================
+#   ADMIN PATHS  •  ADD YOUR PATHS HERE
+# ============================================================
+ADMIN_PATHS = [
+'@','0','00','01','02','03','04','05','06','07','08','09','1','10','100','1000','1001','101','102','103','11','12','123','13','14','15','1990','1991','1992','1993','1994','1995','1996','1997','1998','1999','1x1','2','20','200','2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','21','22','2257','23','24','25','2g','3','30','300','32','3g','3rdparty','4','400','401','403','404','42','5','50','500','51','6','64','7','7z','8','9','96','a','A','aa','aaa','abc','abc123','abcd','abcd1234','about','About','aboutus','about_us','about-us','AboutUs','abstract','abuse','ac','academic','academics','acatalog','acc','access','access.1','access_db','accessgranted','accessibility','access_log','access-log','access_log.1','access-log.1','accessories','accommodation','account','accountants','account_edit','account_history','accounting','accounts','accountsettings','acct_login','achitecture','acp','act','action','actions','activate','active','activeCollab','activex','activities','activity','ad','adaptive','adclick','add','add_cart','addfav','addnews','addons','addpost','addreply','address','addressbook','address_book','addresses','addtocart','ad_js','adlog','adlogger','adm','~adm','_adm','ADM','admin','~admin','_admin','admin_','Admin','ADMIN','admin1','admin2','admin3','admin4_account','admin4_colon','admin-admin','admin_area','admin_banner','admin_c','admin.cgi','admin-console','admincontrol','admincp','adminhelp','admin_index','admin_interface','admin-interface','administer','administr8','administracion','administrador','administrat','administratie','administration','Administration','administrator','~administrator','administratoraccounts','administrators','administrivia','adminlogin','admin_login','adminlogon','admin_logon','adminpanel','admin.php','admin.pl','adminpro','admins','AdminService','adminsessions','adminsql','admintools','AdminTools','admissions','admon','ADMON','adobe','adodb','ads','adserver','adsl','adv','advanced','advancedsearch','advanced_search','adv_counter','advert','advertise','advertisement','advertisers','advertising','adverts','advice','adview','advisories','af','aff','affiche','affiliate','affiliate_info','affiliates','affiliate_terms','affiliatewiz','africa','agb','agency','agenda','agent','agents','aggregator','AggreSpy','ajax','_ajax','ajax_cron','akamai','akeeba.backend.log','alarm','alarms','album','albums','alcatel','alert','alerts','alias','aliases','all','alltime','all-wcprops','alpha','alt','alumni','alumni_add','alumni_details','alumni_info','alumni_reunions','alumni_update','am','amanda','~amanda','amazon','amember','analog','analyse','analysis','analytics','and','android','announce','announcement','announcements','annuaire','annual','anon','anon_ftp','anonymous','ansi','answer','answers','antibot_image','antispam','antivirus','anuncios','any','aol','ap','apac','apache','~apache','apanel','apc','apexec','api','apis','apl','apm','app','app_browser','app_browsers','app_code','app_data','appeal','appeals','append','appl','apple','applet','applets','appliance','appliation','application','applications','application.wadl','apply','apps','AppsLocalLogin','AppsLogin','app_themes','apr','ar','arbeit','arcade','arch','architect','architecture','archiv','archive','_archive','Archive','archives','archivos','arquivos','array','arrow','ars','art','article','articles','Articles','artikel','artists','arts','artwork','as','ascii','asdf','ashley','asia','ask','askapache','ask_a_question','asmx','asp','aspadmin','aspdnsfcommon','aspdnsfencrypt','aspdnsfgateways','aspdnsfpatterns','aspnet_client','asps','aspx','asset','assetmanage','assetmanagement','assets','_assets','at','AT-admin.cgi','atom','attach','attachment','attachments','attach_mod','attachs','attic','au','auction','auctions','audio','audit','audits','auth','authentication','author','authoring','authorization','authorized_keys','authors','authuser','authusers','auto','autobackup','autocheck','autodeploy','autodiscover','autologin','automatic','automation','automotive','aux','av','avatar','avatars','aw','award','awardingbodies','awards','awl','awmdata','awstats','awstats.conf','axis','axis2','axis2-admin','axis-admin','axs','az','b','B','b1','b2b','b2c','back','backdoor','backend','background','backgrounds','backoffice','BackOffice','backup','_backup','back-up','backup2','backup-db','backup_migrate','backups','bad_link','bak','_baks','bakup','bak-up','balance','balances','ban','bandwidth','bank','banking','banks','banned','banner','banner2','banneradmin','bannerads','banner_element','banners','bar','base','Base','baseball','bash','.bash_history','.bashrc','basic','basket','basketball','baskets','bass','bat','batch','baz','bb','bbadmin','bbclone','bb-hist','bb-histlog','bboard','bbs','bc','bd','bdata','be','bea','bean','beans','beehive','beheer','benefits','benutzer','best','beta','bfc','bg','big','bigadmin','bigip','bilder','bill','billing','bin','~bin','binaries','binary','bins','bio','bios','bitrix','biz','bk','bkup','bl','black','blah','blank','blb','block','blocked','blocks','blog','Blog','blog_ajax','blogger','bloggers','blogindex','blog_inlinemod','blog_report','blogs','blog_search','blogspot','blog_usercp','blow','blue','bm','bmz_cache','bnnr','bo','board','boards','bob','body','bofh','boiler','boilerplate','bonus','bonuses','book','booker','booking','bookmark','bookmarks','books','Books','bookstore','boost_stats','boot','_borders','bot','bots','bottom','bot-trap','boutique','box','boxes','br','brand','brands','broadband','brochure','brochures','broken','broken_link','broker','browse','browser','Browser','bs','bsd','bt','bug','bugs','build','BUILD','builder','buildr','bulk','bulksms','bullet','busca','buscador','buscar','business','Business','button','buttons','buy','buynow','buyproduct','bypass','bz2','c','C','ca','cabinet','cache','_cache','.cache','cachemgr','cachemgr.cgi','caching','cad','cadmins','cal','calc','calendar','calendarevents','calendar_events','calendars','calendar_sports','calender','call','callback','callee','caller','callin','calling','callout','cam','camel','campaign','campaigns','can','canada','captcha','car','carbuyaction','card','cardinal','cardinalauth','cardinalform','cards','career','careers','carp','carpet','cars','cart','carthandler','carts','cas','cases','casestudies','cash','cat','catalog','catalogs','_catalogs','catalogsearch','catalogue','catalog.wci','catalyst','catch','categoria','categories','category','catinfo','cats','cb','cc','ccbill','ccount','ccp14admin','ccs','cd','cdrom','centres','cert','certenroll','certificate','certificates','certification','certified','certs','certserver','certsrv','cf','cfc','cfcache','cfdocs','cfg','cfide','cfm','cfusion','cgi','cgibin','cgi_bin','cgi-bin','cgi-bin/','cgi-bin2','cgi-data','cgi-exe','cgi-home','cgi-image','cgi-local','cgi-perl','cgi-pub','cgis','cgi-script','cgi-shl','cgi-sys','cgi-web','cgi-win','cgiwrap','cgm-web','ch','chan','change','changed','changelog','ChangeLog','changepassword','change_password','changepw','changepwd','changes','channel','charge','charges','chart','charts','chat','chats','check','checking','checkout','checkoutanon','checkout_iclear','checkoutreview','checkpoint','checks','child','children','china','chk','choosing','chpasswd','chpwd','chris','chrome','cinema','cisco','cisweb','cities','citrix','city','ck','ckeditor','ckfinder','cl','claim','claims','class','classes','classic','classified','classifieds','classroompages','cleanup','clear','clearcookies','clearpixel','click','clickheat','clickout','clicks','client','clientaccesspolicy','clientapi','clientes','clients','clientscript','clipart','clips','clk','clock','close','closed','closing','club','cluster','clusters','cm','cmd','cmpi_popup','cms','CMS','cmsadmin','cn','cnf','cnstats','cnt','co','cocoon','code','_code','codec','codecs','codepages','codes','coffee','cognos','coke','coldfusion','collapse','collection','college','columnists','columns','com','com1','com2','com3','comics','comm','command','comment','commentary','commented','comment-page','comment-page-1','comments','commerce','commercial','common','_common','commoncontrols','commun','communication','communications','communicator','communities','community','comp','compact','companies','company','compare','compare_product','comparison','comparison_list','compat','compiled','complaint','complaints','compliance','component','components','compose','composer','compress','compressed','computer','computers','Computers','computing','com_sun_web_ui','comunicator','con','concrete','conditions','conf','_conf','conference','conferences','config','_config','.config','config.local','configs','configuration','configure','confirm','confirmed','conlib','conn','connect','connections','connector','connectors','console','constant','constants','consulting','consumer','cont','contact','Contact','contact_bean','contact-form','contactinfo','contacto','contacts','contactus','contact_us','contact-us','ContactUs','contao','contato','contenido','content','Content','contents','contest','contests','contract','contracts','contrib','contribute','contributor','control','controller','controllers','controlpanel','controls','converge_local','converse','cookie','cookies','cookie_usage','cool','copies','copy','copyright','copyright-policy','corba','core','coreg','corp','corpo','corporate','corporation','corrections','count','counter','counters','country','counts','coupon','coupons','coupons1','course','courses','cover','covers','cp','cpadmin','CPAN','cpanel','cPanel','cpanel_file','cpath','cpp','cps','cpstyles','cpw','cr','crack','crash','crashes','create','createaccount','create_account','createbutton','creation','Creatives','creator','credit','creditcards','credits','crime','crm','crms','cron','cronjobs','crons','crontab','crontabs','crossdomain','crossdomain.xml','crs','crtr','crypt','crypto','cs','cse','csproj','css','_css','csv','ct','ctl','culture','currency','current','custom','customavatars','customcode','customer','customer_login','customers','customgroupicons','customize','custom_log','custom-log','cute','cutesoft_client','cv','cvs','.cvs','CVS','CVS/Entries','.cvsignore','CVS/Repository','CVS/Root','cxf','cy','CYBERDOCS','CYBERDOCS25','CYBERDOCS31','cyberworld','cycle_image','cz','czcmdcvt','d','D','da','daemon','daily','dan','dana-na','dark','dashboard','dat','data','_data','database','_database','database_administration','Database_Administration','databases','datafiles','datas','date','daten','datenschutz','dating','dav','day','db','DB','dba','dbadmin','dbase','_db_backups','dbboon','db_connect','dbg','dbi','dblclk','dbm','dbman','dbmodules','dbms','dbutil','dc','dcforum','dclk','de','deal','dealer','dealers','deals','debian','debug','dec','decl','declaration','declarations','decode','decoder','decrypt','decrypted','decryption','de_DE','def','default','Default','default_icon','default_image','default_logo','default_page','default_pages','defaults','definition','definitions','del','delete','deleted','deleteme','deletion','delicious','demo','demo2','demos','denied','deny','departments','deploy','deployment','_derived','descargas','design','designs','desktop','desktopmodules','desktops','destinations','detail','details','deutsch','dev','_dev','dev2','dev60cgi','devel','develop','developement','developer','developers','development','development.log','device','devices','devs','devtools','df','dh_','dh_phpmyadmin','di','diag','diagnostics','dial','dialog','dialogs','diary','dictionary','diff','diffs','dig','digest','digg','digital','dir','dirb','dirbmark','direct','directadmin','directions','directories','directorio','directory','dir-login','dir-prop-base','dirs','disabled','disallow','disclaimer','disclosure','discootra','discount','discovery','discus','discuss','discussion','disdls','disk','dispatch','dispatcher','display','display_vvcodes','dist','divider','django','dk','dl','dll','dm','dm-config','dmdocuments','dms','DMSDump','dns','do','doc','docebo','docedit','dock','docnote','docroot','docs','docs41','docs51','document','documentation','document_library','documents','Documents and Settings','doinfo','doit','dokuwiki','dologin','domain','domains','donate','donations','done','dot','double','doubleclick','down','download','Download','downloader','download_private','downloads','Downloads','downsys','draft','drafts','dragon','draver','driver','drivers','drop','dropped','drupal','ds','dummy','_dummy','dump','dumpenv','dumps','dumpuser','dvd','dwr','dyn','dynamic','dyop_addtocart','dyop_delete','dyop_quan','e','E','e107_admin','e107_files','e107_handlers','e2fs','ear','easy','ebay','eblast','ebook','ebooks','ebriefs','ec','ecard','ecards','echannel','ecommerce','ecrire','edge','edgy','edit','editaddress','edit_link','editor','editorial','editorials','editors','editpost','edit_profile','edits','edp','edu','education','Education','ee','effort','efforts','egress','ehdaa','ejb','el','electronics','element','elements','elmar','em','email','e-mail','email-addresses','emailafriend','email-a-friend','emailer','emailhandler','emailing','emailproduct','emails','emailsignup','emailtemplates','embed','embedd','embedded','emea','emergency','emoticons','employee','employees','employers','employment','empty','emu','emulator','en','enable-cookies','enc','encode','encoder','encrypt','encrypted','encryption','encyption','end','enduser','endusers','energy','enews','eng','engine','engines','english','English','enterprise','entertainment','Entertainment','entries','Entries','entropybanner','entry','en_us','en_US','env','environ','environment','ep','eproducts','equipment','eric','err','erraddsave','errata','error','error404','errordocs','error_docs','error-espanol','error_log','error-log','error_message','errorpage','errorpages','error_pages','errors','erros','es','esale','esales','es_ES','eshop','esp','espanol','established','estilos','estore','e-store','esupport','et','etc','ethics','eu','europe','evb','event','events','Events','evil','evt','ewebeditor','ews','ex','example','examples','excalibur','excel','exception_log','exch','exchange','exchweb','exclude','exe','exec','executable','executables','exiar','exit','expert','experts','exploits','explore','explorer','export','exports','ext','ext2','extension','extensions','extern','external','externalid','externalisation','externalization','extra','extranet','Extranet','extras','ez','ezshopper','ezsqliteadmin','f','F','fa','fabric','face','facebook','faces','facts','faculty','fail','failed','failure','fake','family','fancybox','faq','FAQ','faqs','fashion','favicon.ico','favorite','favorites','fb','fbook','fc','fcategory','fcgi','fcgi-bin','fck','fckeditor','FCKeditor','fdcp','feature','featured','features','fedora','feed','feedback','feedback_js','feeds','felix','fetch','fi','field','fields','file','fileadmin','filelist','filemanager','files','_files','filesystem','fileupload','fileuploads','filez','film','films','filter','finance','financial','find','finger','finishorder','firefox','firewall','firewalls','firmconnect','firms','firmware','first','fixed','fk','fla','flag','flags','flash','_flash','flash-intro','flex','flights','flow','flowplayer','flows','flv','flvideo','flyspray','fm','fn','focus','foia','folder','folder_new','folders','font','fonts','foo','food','football','footer','footers','for','forcedownload','forget','forgot','forgotpassword','forgot_password','forgot-password','forgotten','form','format','formatting','formhandler','formmail','forms','forms1','formsend','formslogin','formupdate','foro','foros','forrest','fortune','forum','forum1','forum2','forumcp','forumdata','forumdisplay','forum_old','forums','forward','.forward','foto','fotos','foundation','_fpclass','fpdb','fpdf','fr','frame','frames','frameset','framework','francais','france','free','freebsd','freeware','french','fr_FR','friend','friends','frm_attach','frob','from','front','frontend','frontpage','fs','fsck','ftp','~ftp','fuck','fuckoff','fuckyou','full','fun','func','funcs','function','functionlude','function.require','functions','fund','funding','funds','furl','fusion','future','fw','fwlink','fx','g','G','ga','gadget','gadgets','gaestebuch','galeria','galerie','galleries','gallery','gallery2','game','gamercard','games','Games','gaming','ganglia','garbage','gate','gateway','gb','gbook','gccallback','gdform','geeklog','gen','general','generateditems','generator','generic','gentoo','geo','geoip','german','geronimo','gest','gestion','gestione','get','getaccess','getconfig','getfile','get_file','get-file','getFile.cfm','getjobid','getout','gettxt','gfen','gfx','gg','gid','gif','gifs','gift','giftcert','giftoptions','giftreg_manage','giftregs','gifts','git','.git/HEAD','gitweb','gl','glance_config','glimpse','global','Global','global.asa','global.asax','globalnav','globals','globes_admin','glossary','go','goaway','gold','golf','gone','goods','goods_script','google','googlebot','google_sitemap','goto','government','gp','gpapp','gpl','gprs','gps','gr','gracias','grafik','grant','granted','grants','graph','graphics','Graphics','green','greybox','grid','group','groupcp','group_inlinemod','groups','groupware','gs','gsm','guess','guest','~guest','guestbook','guests','guest-tracking','gui','guide','guidelines','guides','gump','gv_faq','gv_redeem','gv_send','gwt','gz','h','H','hack','hacker','hacking','hackme','hadoop','handle','handler','handlers','handles','happen','happening','hard','hardcore','hardware','harm','harming','harmony','head','header','header_logo','headers','headlines','health','Health','healthcare','hello','helloworld','help','Help','help_answer','helpdesk','helper','helpers','hi','hidden','hide','high','highslide','hilfe','hipaa','hire','history','.history','hit','hitcount','hits','hold','hole','holiday','holidays','home','Home','homepage','homes','homework','honda','hooks','hop','horde','host','hosted','hosting','host-manager','hosts','hotel','hotels','hour','hourly','house','how','howto','hp','hpwebjetadmin','hr','ht','hta','.hta','.htaccess','htbin','htdig','htdoc','htdocs','htm','html','HTML','htmlarea','htmls','htpasswd','.htpasswd','http','~http','httpd','~httpd','httpdocs','httpd.pid','httpmodules','https','httpuser','hu','human','humans','humor','hyper','i','I','ia','ibm','icat','ico','icon','icons','icq','id','idbc','idea','ideas','identity','idp','id_rsa','id_rsa.pub','ids','ie','if','iframe','iframes','ig','ignore','ignoring','iis','iisadmin','iisadmpwd','iissamples','im','image','Image','imagefolio','imagegallery','imagenes','imagens','images','_images','Images','images01','images1','images2','images3','imanager','img','_img','img2','imgs','immagini','imp','import','important','imports','impressum','in','inbound','inbox','inc','_inc','incl','include','_include','includes','_includes','incoming','incs','incubator','index','Index','index_01','index1','index_1','index2','index_2','index3','index_adm','index_admin','indexes','index_files','index_var_de','industries','industry','indy_admin','Indy_admin','inetpub','inetsrv','inf','info','info.php','information','informer','infos','infraction','ingres','ingress','ini','init','injection','inline','inlinemod','input','inquire','inquiries','inquiry','insert','install','_install','INSTALL_admin','installation','installer','install.mysql','install.pgsql','installwordpress','install-xaff','install-xaom','install-xbench','install-xfcomp','install-xoffers','install-xpconf','install-xrma','install-xsurvey','instance','instructions','insurance','int','intel','intelligence','inter','interactive','interface','interim','intermediate','intern','internal','international','internet','Internet','interview','interviews','intl','intra','intracorp','intranet','intro','introduction','inventory','investors','invitation','invite','invoice','invoices','ioncube','ip','ipc','ipdata','iphone','ipn','ipod','ipp','ips','ips_kernel','ir','iraq','irc','irc-macadmin','is','isapi','is-bin','iso','isp','issue','issues','it','ita','item','items','it_IT','iw','j','J','j2ee','j2me','ja','jacob','ja_JP','jakarta','japan','jar','java','Java','javac','javadoc','java-plugin','javascript','javascripts','java-sys','javax','jboss','jbossas','jbossws','jdbc','jdk','jennifer','jessica','jexr','jhtml','jigsaw','jira','jj','jmx-console','JMXSoapAdapter','job','jobs','joe','john','join','joinrequests','joomla','journal','journals','jp','jpa','jpegimage','jpg','jquery','jre','jrun','js','_js','jscript','jscripts','jsession','jsf','jsFiles','js-lib','json','json-api','jsp','jsp2','jsp-examples','jsps','jsr','jsso','jsx','jump','juniper','junk','jvm','k','katalog','kb','kboard','kb_results','kcaptcha','keep','kept','kernel','key','keygen','keys','keyword','keywords','kids','kill','kiosk','known_hosts','ko','ko_KR','kontakt','konto-eroeffnen','kr','kunden','l','L','la','lab','labels','labs','landing','landingpages','landwind','lang','lang-en','lang-fr','langs','language','languages','laptops','large','lastnews','lastpost','lat_account','lat_driver','latest','lat_getlinking','lat_signin','lat_signout','lat_signup','launch','launcher','launchpage','law','layout','layouts','_layouts','ldap','leader','leaders','leads','learn','learners','learning','left','legacy','legal','Legal','legal-notice','legislation','lenya','lessons','letters','level','lg','lgpl','lib','_lib','librairies','libraries','library','libs','lic','licence','license','LICENSE','license_afl','licenses','licensing','life','lifestyle','lightbox','limit','line','link','linkex','linkmachine','links','Links','links_submit','linktous','link-to-us','linux','Linux','lisence','lisense','list','listadmin','list-create','list-edit','listinfo','listing','.listing','listings','.listings','lists','list-search','listusers','list_users','list-users','listview','list-view','live','livechat','livehelp','livesupport','livezilla','lo','load','loader','loading','loc','local','locale','localstart','location','locations','locator','lock','locked','lockout','lofiversion','log','~log','Log','log4j','log4net','logfile','logfiles','LogFiles','logfileview','logger','logging','login','Login','login1','loginadmin','login_db','loginflat','login-redirect','logins','login_sendpass','login-us','logo','logoff','logon','logos','logo_sysadmin','logout','logs','~logs','Logs','logview','loja','lost','lost+found','lostpassword','Lotus_Domino_Admin','love','low','lp','~lp','lpt1','lpt2','ls','lst','lt','lucene','lunch_menu','lv','m','M','m1','m6','m6_edit_item','m6_invoice','m6_pay','m7','ma','mac','macadmin','macromedia','maestro','magazin','magazine','magazines','magento','magic','magnifier_xml','magpierss','mail','~mail','mailbox','mailer','mailing','mailinglist','mailings','mail_link','maillist','mailman','mail_password','mails','mailtemplates','mailto','main','Main','mainfile','main.mdb','Main_Page','maint','maintainers','mainten','maintenance','makefile','Makefile','mal','mall','mambo','mambots','man','mana','manage','managed','management','manager','manifest','manifest.mf','MANIFEST.MF','mantis','manual','manuallogin','manuals','manufacturer','manufacturers','map','maps','mark','market','marketing','marketplace','markets','master','masterpages','master.passwd','masters','masthead','match','matches','math','matrix','matt','maven','mb','mbo','mbox','mc','mchat','mcp','mdb','mdb-database','me','media','_media','Media','media_center','mediakit','mediaplayer','medias','mediawiki','medium','meetings','mein-konto','mein-merkzettel','mem','member','member2','memberlist','members','Members','membership','_mem_bin','membre','membres','memcached','memcp','memlogin','memo','memory','menu','menus','Menus','merchant','merchant2','message','messageboard','messages','messaging','meta','.meta','metabase','metadata','metaframe','meta-inf','META-INF','meta_login','metatags','meta_tags','mgr','michael','microsoft','midi','migrate','migrated','migration','military','m_images','min','mina','mine','mini','mini_cal','minicart','minimum','mint','minute','mirror','mirrors','misc','Misc','miscellaneous','missing','mission','mix','mk','mkstats','ml','mlist','mm','_mm','mm5','mms','_mmserverscripts','mmwip','mo','mobi','mobil','mobile','mock','mod','modcp','mode','model','models','modelsearch','modem','moderation','moderator','modify','modlogan','mods','module','modules','modulos','mojo','money','monitor','monitoring','monitors','month','monthly','moodle','more','motd','moto1','moto-news','mount','move','moved','movie','movies','moving.page','mozilla','mp','mp3','mp3s','mqseries','mrtg','ms','msadc','msadm','msft','msg','msie','msn','msoffice','mspace','msql','mssql','ms-sql','mstpre','mt','mta','mt-bin','mt-search','mt-static','multi','multimedia','music','Music','mx','my','myaccount','my-account','myadmin','myblog','mycalendar','mycgi','my-components','myfaces','_mygallery','my-gift-registry','myhomework','myicons','mypage','myphpnuke','myspace','mysql','my-sql','mysqld','mysqldumper','.mysql_history','mysqlmanager','mytag_js','mytp','my-wishlist','n','N','nachrichten','nagios','name','names','national','nav','navigation','navsiteadmin','navSiteAdmin','nc','ne','net','_net','netbsd','netcat','nethome','nets','netscape','netstat','netstorage','network','networking','new','newadmin','newattachment','newposts','newreply','news','News','newsadmin','news_insert','newsite','newsletter','newsletters','newsline','newsroom','newssys','newstarter','newthread','newticket','next','nfs','nice','nieuws','ningbar','nk9','nl','no','nobody','~nobody','node','noindex','no-index','nokia','none','note','notes','_notes','notfound','noticias','notification','notifications','notified','notifier','notify','novell','nr','ns','nsf','ntopic','nude','nuke','nul','null','number','nxfeed','nz','o','O','OA','OAErrorDetailPage','OA_HTML','OasDefault','oa_servlets','oauth','obdc','obj','object','objects','obsolete','obsoleted','odbc','ode','oem','of','ofbiz','off','offer','offerdetail','offers','office','Office','offices','offline','ogl','old','_old','oldie','oldsite','old_site','old-site','omited','on','onbound','online','onsite','op','open','open-account','openads','openapp','openbsd','opencart','opendir','openejb','openfile','openjpa','opensearch','opensource','openvpnadmin','openx','opera','operations','operator','~operator','opinion','opinions','opml','opros','opt','option','options','ora','oracle','oradata','order','order-detail','orderdownloads','ordered','orderfinished','order-follow','order_history','order-history','order-opc','order-return','orders','order-slip','orderstatus','order_status','ordertotal','org','organisation','organisations','organizations','orig','original','os','osc','oscommerce','other','others','otrs','out','outcome','outgoing','outils','outline','output','outreach','_overlay','oversikt','overview','owa','owl','owners','ows','ows-bin','p','P','p2p','p7pm','pa','pack','package','packaged','packages','packaging','packed','pad','page','page1','page_1','page2','page_2','pageid','pagenotfound','page-not-found','pager','pages','_pages','Pages','page_sample1','pagination','paid','paiement','pam','panel','panelc','paper','papers','parse','part','partenaires','partner','partners','parts','party','pass','passes','passive','passport','passw','passwd','.passwd','passwor','password','passwords','past','patch','patches','patents','path','pay','payment','payment_gateway','payments','paypal','paypalcancel','paypal_notify','paypalok','pbc_download','pbcs','pbcsad','pbcsi','pbo','pc','pci','pconf','pd','pda','pdf','PDF','pdf-invoice','pdf-order-slip','pdfs','pear','peek','peel','pem','pending','people','People','perf','.perf','performance','perl','perl5','person','personal','personals','pfx','pg','pgadmin','pgp','pgsql','phf','phishing','phone','phones','phorum','photo','photodetails','photogallery','photography','photos','php','PHP','php168','php3','phpadmin','phpads','phpadsnew','phpbb','phpBB','phpbb2','phpBB2','phpbb3','phpBB3','php-bin','php-cgi','phpEventCalendar','phpinfo','phpinfo.php','phpinfos','php.ini','phpldapadmin','phplist','phplive','phpmailer','phpmanual','phpmv2','phpmyadmin','phpMyAdmin','phpmyadmin2','phpMyAdmin2','phpnuke','phppgadmin','phps','phpsitemapng','phpSQLiteAdmin','phpthumb','php_uploads','phtml','pic','pics','picts','picture','picturecomment','picture_library','pictures','pii','ping','pingback','pipe','pipermail','piranha','pivot','piwik','pix','pixel','pixelpost','pkg','pkginfo','pkgs','pl','placeorder','places','plain','plate','platz_login','play','player','players','player.swf','playing','playlist','please','plenty','plesk-stat','pls','plugin','plugins','plus','plx','pm','pma','PMA','pmwiki','pnadodb','png','pntables','pntemp','poc','podcast','podcasting','podcasts','poi','poker','pol','policies','policy','politics','poll','pollbooth','polls','pollvote','pool','pop','pop3','popular','populate','popup','popup_content','popup_cvv','popup_image','popup_info','popup_magnifier','popup_poptions','popups','porn','port','portal','portals','portfolio','portfoliofiles','portlet','portlets','ports','pos','post','postcard','postcards','posted','postgres','postgresql','posthistory','postinfo','posting','postings','postnuke','postpaid','postreview','posts','post_thanks','posttocar','power','power_user','pp','ppc','ppcredir','ppt','pr','pr0n','pre','preferences','preload','premiere','premium','prepaid','prepare','presentation','presentations','preserve','press','Press','presse','pressreleases','press_releases','pressroom','prev','preview','previews','previous','price','pricelist','prices','pricing','print','printable','printarticle','printenv','printer','printers','printmail','print_order','printpdf','printthread','printview','priv','privacy','Privacy','privacypolicy','privacy_policy','privacy-policy','privat','private','_private','private2','privateassets','privatemsg','prive','privmsg','privs','prn','pro','probe','problems','proc','procedures','process','processform','process_order','procure','procurement','prod','prodconf','prodimages','producers','product','product_compare','productdetails','productimage','product_image','product_images','product_info','production','production.log','productquestion','product_reviews','products','Products','products_new','product-sort','productspecs','product_thumb','productupdates','produkte','professor','profil','profile','.profile','profiles','profiling','proftpd','prog','program','Program Files','programming','programs','progress','project','project-admins','projects','Projects','promo','promos','promoted','promotion','promotions','proof','proofs','prop','prop-base','properties','property','props','prot','protect','protected','protection','proto','provider','providers','proxies','proxy','prueba','pruebas','prv','prv_download','ps','psd','psp','psql','pt','pt_BR','ptopic','pub','public','publication','publications','Publications','public_ftp','public_html','publicidad','publish','published','publisher','pubs','pull','purchase','purchases','purchasing','pureadmin','push','put','putty','putty.reg','pw','pw_ajax','pw_api','pw_app','pwd','py','python','q','q1','q2','q3','q4','qa','qinetiq','qotd','qpid','qsc','quarterly','queries','query','question','questions','queue','queues','quick','quickstart','quiz','quote','quotes','r','R','r57','radcontrols','radio','radmind','radmind-1','rail','rails','Rakefile','ramon','random','rank','ranks','rar','rarticles','rate','ratecomment','rateit','ratepic','rates','ratethread','rating','rating0','ratings','rb','rcLogin','rcp','rcs','RCS','rct','rd','rdf','read','reader','readfile','readfolder','real','realaudio','realestate','RealMedia','receipt','receipts','receive','received','recent','recharge','recherche','recipes','recommend','recommends','record','recorded','recorder','records','recoverpassword','recovery','recycle','recycled','Recycled','red','reddit','redesign','redir','redirect','redirection','redirector','redirects','redis','ref','refer','reference','references','referer','referral','referrers','refuse','refused','reg','reginternal','region','regional','register','registered','registration','registrations','registro','reklama','related','release','releases','religion','remind','reminder','remind_password','remote','remotetracer','removal','removals','remove','removed','render','rendered','reorder','rep','repl','replica','replicas','replicate','replicated','replication','replicator','reply','repo','report','reporting','reports','_reports','reports list','repository','repost','reprints','reputation','req','reqs','request','requested','requests','require','requisite','requisition','requisitions','res','_res','research','Research','reseller','resellers','reservation','reservations','resin','resin-admin','resize','resolution','resolve','resolved','resource','resources','_resources','Resources','respond','responder','rest','restaurants','restore','restored','restricted','result','results','resume','resumes','retail','returns','reusablecontent','reverse','reversed','revert','reverted','review','reviews','rfid','.rhosts','rhtml','right','ro','roadmap','roam','roaming','robot','robotics','robots','robots.txt','role','roles','roller','room','root','~root','Root','rorentity','rorindex','rortopics','route','router','routes','rpc','rs','rsa','rss','RSS','rss10','rss2','rss20','rssarticle','rssfeed','rsync','rte','rtf','ru','rub','ruby','rule','rules','run','rus','rwservlet','s','S','s1','sa','safe','safety','sale','sales','salesforce','sam','samba','saml','sample','samples','san','sandbox','sav','save','saved','saves','sb','sbin','sc','scan','scanned','scans','scgi-bin','sched','schedule','scheduled','scheduling','schema','schemas','schemes','school','schools','science','scope','scr','scratc','screen','screens','screenshot','screenshots','script','scripte','scriptlet','scriptlets','scriptlibrary','_scriptlibrary','scriptresource','scripts','_scripts','Scripts','sd','sdk','se','search','Search','searchnx','search_result','searchresults','search_results','search-results','searchurl','sec','seccode','second','secondary','secret','secrets','section','sections','secure','secureauth','secured','secureform','secure_login','secureprocess','securimage','security','Security','seed','select','selectaddress','selected','selection','self','sell','sem','seminar','seminars','send','sendform','sendfriend','sendmail','sendmessage','send_order','send-password','sendpm','send_pwd','sendthread','sendto','sendtofriend','send_to_friend','sensepost','sensor','sent','seo','serial','serv','serve','server','Server','ServerAdministrator','server_admin_small','SERVER-INF','server-info','servers','server_stats','server-status','service','servicelist','services','Services','servicio','servicios','servlet','Servlet','servlets','Servlets','servlets-examples','sess','session','sessionid','sessionlist','sessions','set','setcurrency','setlocale','setting','settings','setup','setvatsetting','sex','sf','sg','sh','shadow','shaken','share','shared','shares','shell','.sh_history','shim','ship','shipped','shipping','shipping_help','shippinginfo','shipquote','shit','shockwave','shop','shopadmin','shop_closed','shop_content','shopper','shopping','shoppingcart','shopping_cart','shopping-lists','shops','shops_buyaction','shopstat','shopsys','shoutbox','show','showallsites','showcase','showcat','showcode','showenv','showgroups','showjobs','showkey','showlogin','showmap','showmsg','showpost','show_post','showroom','shows','showthread','show_thread','shtml','si','sid','sign','signature','signaturepics','signed','signer','signin','signing','signoff','signon','signout','signup','sign_up','sign-up','simple','simplelogin','simpleLogin','single','single_pages','sink','site','siteadmin','sitebuilder','sitecore','sitefiles','siteimages','sitemap','site_map','site-map','SiteMap','sitemap.gz','sitemaps','sitemap.xml','sitemgr','sites','Sites','SiteScope','sitesearch','SiteServer','sk','skel','skin','skin1','skin1_original','skins','skip','sl','slabel','slashdot','slides','slideshow','slide_show','slimstat','sling','sm','small','smarty','smb','smblogin','smf','smile','smiles','smileys','smilies','sms','smtp','snippets','snoop','snp','so','soap','soapdocs','SOAPMonitor','soaprouter','social','soft','software','Software','sohoadmin','solaris','sold','solution','solutions','solve','solved','somebody','songs','sony','soporte','sort','sound','sounds','source','_source','sources','Sources','sox','sp','space','spacer','spain','spam','spamlog.log','spanish','spaw','speakers','spec','special','special_offers','specials','specified','specs','speedtest','spellchecker','sphider','spider','spiders','splash','sponsor','sponsors','spool','sport','sports','Sports','spotlight','spryassets','Spy','spyware','sq','sql','SQL','sqladmin','sql-admin','sqlmanager','sqlnet','sqlweb','squelettes','squelettes-dist','squirrel','squirrelmail','sr','src','_src','srchad','srv','ss','ssfm','ssh','.ssh','sshadmin','ssi','ssl','ssl_check','sslvpn','ssn','sso','ssp_director','ss_vms_admin_sm','st','stackdump','staff','staff_directory','staffs','stage','staging','stale','standalone','standard','standards','star','staradmin','start','starter','startpage','stat','state','statement','statements','states','static','staticpages','statistic','statistics','Statistics','statistik','stats','_stats','Stats','statshistory','status','statusicon','stock','stoneedge','stop','storage','store','store_closed','stored','stores','stories','story','stow','strategy','stream','string','strut','struts','student','students','studio','stuff','style','style_avatars','style_captcha','style_css','style_emoticons','style_images','styles','_styles','stylesheet','stylesheets','sub','subdomains','subject','sub-login','submenus','submissions','submit','submitter','subs','subscribe','subscribed','subscriber','subscribers','subscription','subscriptions','.subversion','success','suche','sucontact','suffix','suggest','suggest-listing','suite','suites','summary','sun','sunos','SUNWmc','super','Super-Admin','supplier','support','Support','supported','support_login','surf','survey','surveys','suspended.page','suupgrade','sv','svc','svn','.svn','svn-base','.svn/entries','svr','sw','swajax1','swf','_swf','.swf','swfobject.js','swfs','switch','sws','synapse','sync','synced','syndication','sys','~sys','~sysadm','sysadmin','~sysadmin','sys-admin','SysAdmin','sysadmin2','SysAdmin2','sysadmins','sysmanager','system','system_admin','system-admin','system_administration','system-administration','systems','system_web','sysuser','szukaj','t','T','t1','t3lib','table','tabs','tag','tagline','tags','tail','talk','talks','tape','tapes','tapestry','tar','tar.bz2','target','tar.gz','tartarus','task','tasks','taxonomy','tb','tcl','te','team','tech','technical','technology','Technology','tel','tele','television','tellafriend','tell_a_friend','tell_friend','temaoversikt','temp','_temp','TEMP','_tempalbums','templ','template','_template','templates','_templates','templates_c','templets','temporal','temporary','temps','term','terminal','terms','termsofuse','terms-of-use','terms_privacy','terrorism','test','~test','_test','test1','test123','test1234','test2','test3','test-cgi','test_db','teste','test-env','testimonial','testimonials','testing','tests','testsite','texis','text','text-base','textobject','textpattern','texts','tgp','tgz','th','thanks','thankyou','thank-you','the','theme','themes','_themes','Themes','thickbox','third-party','this','thread','threadrate','threads','threadtag','thumb','thumbnail','thumbnails','thumbs','thumbs.db','Thumbs.db','ticket','ticket_list','ticket_new','tickets','tienda','tiki','tiles','time','timeline','tinymce','tiny_mce','tip','tips','title','titles','tl','tls','tmp','~tmp','_tmp','TMP','_tmpfileop','tmpl','tmps','tn','tncms','to','toc','today','todel','todo','TODO','toggle','tomcat','tomcat-docs','tool','toolbar','toolkit','tools','tooltip','top','top1','topic','topicadmin','topics','toplist','toplists','topnav','topsites','torrent','torrents','tos','tour','tours','toys','tp','tpl','tpv','tr','trac','trace','traceroute','traces','track','trackback','trackclick','tracker','trackers','tracking','trackpackage','tracks','trade','trademarks','traffic','trailer','trailers','training','trans','transaction','transactions','transfer','transformations','translate','translations','transparent','transport','trap','trash','travel','Travel','treasury','tree','trees','trends','trial','true','trunk','tslib','tsweb','tt','tuning','turbine','tuscany','tutorial','tutorials','tv','tw','twatch','tweak','twiki','twitter','tx','txt','type','typo3','typo3conf','typo3_src','typo3temp','typolight','u','U','ua','ubb','uc','uc_client','ucenter','ucp','uc_server','uddi','uds','ui','uk','umbraco','umbraco_client','umts','uncategorized','under_update','uninstall','union','unix','unlock','unpaid','unreg','unregister','unsafe','unsubscribe','unused','up','upcoming','upd','update','updated','updateinstaller','updater','updates','updates-topic','upgrade','upgrade.readme','upload','uploaded','uploadedfiles','uploadedimages','uploader','uploadfile','upload_file','uploadfiles','upload_files','uploads','ur-admin','urchin','url','urlrewriter','urls','us','US','usa','usage','user','~user','useradmin','userapp','usercontrols','usercp','usercp2','userdir','userfiles','UserFiles','userimages','userinfo','userlist','userlog','userlogin','usermanager','username','usernames','usernote','users','user_upload','usr','usrmgr','usrs','ustats','usuario','usuarios','util','utilities','Utilities','utility','utility_login','utils','v','V','v1','v2','v3','v4','vadmind','validation','validatior','vap','var','vault','vb','vbmodcp','vbs','vbscript','vbscripts','vbseo','vbseocp','vcss','vdsbackup','vector','vehicle','vehiclemakeoffer','vehiclequote','vehicletestdrive','velocity','venda','vendor','vendors','ver','ver1','ver2','version','verwaltung','vfs','vi','viagra','vid','video','Video','videos','view','viewcart','view_cart','viewcvs','viewer','viewfile','viewforum','viewlogin','viewonline','views','viewsource','view-source','viewsvn','viewthread','viewtopic','viewvc','vip','virtual','virus','visit','visitor','visitormessage','vista','vm','vmailadmin','void','voip','vol','volunteer','vote','voted','voter','votes','vp','vpg','vpn','vs','vsadmin','_vti_aut','_vti_bin','_vti_bin/shtml.dll','_vti_bin/_vti_adm/admin.dll','_vti_bin/_vti_aut/author.dll','_vti_cnf','_vti_inf','_vti_log','_vti_map','_vti_pvt','_vti_rpc','_vti_script','_vti_txt','vuln','vvc_display','w','W','w3','w3c','w3svc','W3SVC','W3SVC1','W3SVC2','W3SVC3','wa','wallpaper','wallpapers','wap','war','warenkorb','warez','warn','way-board','wbboard','wbsadmin','wc','wcs','wdav','weather','web','.web','web1','web2','web3','webaccess','webadm','webadmin','WebAdmin','webagent','webalizer','webapp','webapps','webb','webbbs','web-beans','webboard','webcalendar','webcam','webcart','webcast','webcasts','webcgi','webcharts','webchat','web.config','web-console','webctrl_client','webdata','webdav','webdb','webdist','webedit','webfm_send','webhits','webim','webinar','web-inf','WEB-INF','weblog','weblogic','weblogs','webmail','webmaster','~webmaster','webmasters','webpages','webplus','webresource','websearch','webservice','webservices','webshop','website','websites','websphere','websql','webstat','webstats','websvn','webtrends','webusers','web_users','webvpn','webwork','web.xml','wedding','week','weekly','welcome','well','wellcome','werbung','wget','what','whatever','whatnot','whatsnew','white','whitepaper','whitepapers','who','whois','wholesale','whosonline','why','wicket','wide_search','widget','widgets','wifi','wii','wiki','will','win','win32','windows','Windows','wink','winnt','wireless','wishlist','with','wiz','wizard','wizmysqladmin','wml','wolthuis','word','wordpress','work','workarea','workflowtasks','working','workplace','works','workshop','workshops','world','worldpayreturn','worldwide','wow','wp','wp-admin','wp-app','wp-atom','wpau-backup','wp-blog-header','wpcallback','wp-comments','wp-commentsrss2','wp-config','wpcontent','wp-content','wp-cron','wp-dbmanager','wp-feed','wp-icludes','wp-images','wp-includes','wp-links-opml','wp-load','wp-login','wp-mail','wp-pass','wp-rdf','wp-register','wp-rss','wp-rss2','wps','wp-settings','wp-signup','wp-syntax','wp-trackback','wrap','writing','ws','ws-client','wsdl','ws_ftp','WS_FTP','WS_FTP.LOG','wss','wstat','wstats','wt','wtai','wusage','wwhelp','www','~www','_www','www1','www2','www3','wwwboard','wwwjoin','wwwlog','wwwroot','www-sql','wwwstat','wwwstats','wwwthreads','wwwuser','wysiwyg','wysiwygpro','x','X','xajax','xajax_js','xalan','xbox','xcache','xcart','xdb','xd_receiver','xerces','xfer','xhtml','xlogin','xls','xmas','xml','XML','xmlfiles','xmlimporter','xmlrpc','xml-rpc','xmlrpc.php','xmlrpc_server','xmlrpc_server.php','xn','xsl','xslt','xsql','xx','xxx','XXX','xyz','xyzzy','y','yahoo','year','yearly','yesterday','yml','yonetici','yonetim','youtube','yshop','yt','yui','z','zap','zboard','zencart','zend','zero','zeus','zh','zh-cn','zh_CN','zh-tw','zh_TW','zimbra','zip','zipfiles','zips','zoeken','zone','zones','zoom','zope','zorum','zt','admin.html','admin/index.php','admin/login.php','admin/login.html','admin_area/','adminarea','admin-panel','admin_panel','administrator/index.php','administrator/login.php','admin-login','admin-login.php','login.php','login.html','sign-in','signin.php','authenticate','account/login','user/login','control-panel','control_panel','dash','web-admin','site-admin','superadmin','super-admin','wp-admin/','wp-admin/index.php','wp-admin/admin.php','wp-login.php','wp-signup.php','wp-register.php','wp-content/','wp-content/uploads','wp-content/plugins','wp-content/themes','wp-includes/','wp-config.php','wp-config.php.bak','wp-config.bak','wp-config.txt','wp-json','wp-json/wp/v2/users','wp-json/wp/v2/posts','readme.html','license.txt','wp-cron.php','wp-admin/setup-config.php','wp-admin/install.php','wp-admin/upgrade.php','wp-admin/admin-ajax.php','wp-admin/options-general.php','wp-admin/users.php','wp-admin/plugins.php','wp-admin/themes.php','wp-admin/profile.php','wp-admin/edit.php','wp-admin/post-new.php','wp-admin/upload.php','wp-admin/network/','wp-admin/network/setup.php','wp-content/debug.log','wp-content/uploads/','wp-trackback.php','wp-links-opml.php','wp-mail.php','wp-settings.php','wp-blog-header.php','wordpress/wp-admin','wordpress/wp-login.php','blog/wp-admin','blog/wp-login.php','blog/admin','wp-admin/network/admin.php','wp-admin/ms-admin.php','administrator/','administrator/index2.php','administrator/index3.php','administrator/manifests','administrator/components','administrator/modules','administrator/templates','administrator/language','joomla/administrator','joomla/administrator/index.php','joomla/administrator/login.php','index.php?option=com_users','index.php?option=com_login','index.php?option=com_admin','index.php?option=com_config','index.php?option=com_content','index.php?option=com_contact','components/com_users','components/com_admin','administrator/components/com_admin','administrator/components/com_login','configuration.php','configuration.php.bak','configuration.php~','htaccess.txt','web.config.txt','robots.txt.dist','README.txt','administrator/logs','administrator/cache','administrator/backups','templates/system','templates/beez3','templates/protostar','libraries/joomla','libraries/cms','libraries/legacy','plugins/system','plugins/user','plugins/authentication','modules/mod_login','modules/mod_menu','drupal/user','drupal/user/login','user/register','magento/admin','magento/index.php/admin','adminhtml','opencart/admin','opencart/admin/index.php','phpmyadmin/index.php','mysqladmin','mysql-admin','adminer','adminer.php','adminer/index.php','.env','.env.bak','.env.local','.env.production','.git','.git/config','.gitignore','.DS_Store','test.php','debug.php','api/admin','api/v1/admin','api/v2/admin','api/login','graphql','graphiql','swagger','swagger-ui','swagger.json','api-docs','dump.sql','database.sql','backup.sql','db.sql','sitemap_index.xml','cgi-bin/admin','cgi-bin/login','healthz','metrics','actuator','actuator/health','actuator/env','actuator/mappings','api.php','badmin.php','api'
+]
+
+# ============================================================
+#   BANNER & HELPERS
+# ============================================================
+BANNER = r"""
+██████╗  ███╗   ██╗ ██╗  ██╗
+██╔══██╗ ████╗  ██║ ██║  ██║
+██║  ██║ ██╔██╗ ██║ ███████║
+██║  ██║ ██║╚██╗██║ ██╔══██║
+██████╔╝ ██║ ╚████║ ██║  ██║
+╚═════╝  ╚═╝  ╚═══╝ ╚═╝  ╚═╝
+"""
+
+def _clear():
+    sys.stdout.write("\033[3J\033[H\033[2J")
+    sys.stdout.flush()
+
+def term_width():
+    try:    return os.get_terminal_size().columns
+    except OSError: return 60
+
+def banner():
+    _clear()
+    w = term_width()
+    for line in BANNER.strip("\n").split("\n"):
+        print(BG + B + line.center(w))
+    print((BG + B + "H A C K I N G   L A B").center(w))
+    print((G + "Matrix Edition  •  Non-Root  •  v3.3").center(w))
+    print((G + "Real Hacking Lab  •  by DNH").center(w))
+    print(BG + "═" * w)
+
+def _header(title):
+    w = term_width()
+    print(f"\n{BG}{B}{'═' * w}{D}")
+    print(f"{BG}{B}{title.center(w)}{D}")
+    print(f"{BG}{B}{'═' * w}{D}\n")
+
+def ask(prompt):
+    try:
+        return input(f"{BG}{B}DNH > {D}{W}{prompt}{D}").strip()
+    except (KeyboardInterrupt, EOFError):
+        print()
+        return ""
+
+def _pause():
+    # Auto back remove kora hoyeche. 0 chaple back hobe.
+    print(f"\n{R}[0]{D} Back to Main Menu")
+    while True:
+        ch = ask("Select option: ")
+        if ch == "0" or not ch:
+            return
+        print(f"{R}[!] Press 0 to go back.{D}")
+
+def splash():
+    _clear()
+    w = term_width()
+    chars = "01DNHACKLAB"
+    for _ in range(3):
+        _clear()
+        for _ in range(15):
+            line = "".join(random.choice(chars) if random.random() > 0.3 else " "
+                           for _ in range(w))
+            print(Fore.GREEN + line + D)
+        time.sleep(0.06)
+    _clear()
+    for i in range(8):
+        _clear()
+        for line in BANNER.strip("\n").split("\n"):
+            print(BG + B + line.center(w))
+        bar = "█" * (i + 1) + " " * (8 - i - 1)
+        print()
+        print((G + f"[{bar}]" + D).center(w + 4))
+        print((G + "LOADING DNH MATRIX" + "." * (i % 4)).center(w))
+        time.sleep(0.07)
+    _clear()
+
+# ============================================================
+#   ADMIN PANEL FINDER  •  200 OK ONLY  •  TIMEOUT 8s
+# ============================================================
+def tool_admin_finder():
+    _header("ADMIN PANEL FINDER [200 OK ONLY]")
+
+    if not ADMIN_PATHS:
+        print(f"{R}[!]{D} ADMIN_PATHS list is EMPTY!")
+        print(f"{Y}[i]{D} Open this script and add your paths near the top:")
+        print(f"{C}    ADMIN_PATHS = ['admin', 'login.php', 'panel/']{D}")
+        _pause(); return
+
+    print(f"{Y}[i]{D} Only 200 OK responses shown")
+    print(f"{Y}[i]{D} Paths starting with ~ _ . @ are auto-skipped")
+    print(f"{Y}[i]{D} Timeout: 8s  |  60 workers\n")
+
+    raw = ask("Target URL: ")
+    if not raw:
+        return
+    if not raw.startswith(("http://", "https://")):
+        raw = "https://" + raw
+    base = raw.rstrip("/")
+
+    paths, seen = [], set()
+    for p in ADMIN_PATHS:
+        p = p.strip()
+        if not p or p in seen:            continue
+        if p[0] in "~_.@#%&*":            continue
+        seen.add(p); paths.append(p)
+
+    if not paths:
+        print(f"\n{R}[!]{D} No valid paths after filtering.")
+        _pause(); return
+
+    print(f"\n{G}[*]{D} Target  : {base}")
+    print(f"{G}[*]{D} Paths   : {len(paths)}")
+    print(f"{G}[*]{D} Filter  : 200 OK only\n")
+
+    session = requests.Session()
+    adapter = requests.adapters.HTTPAdapter(
+        pool_connections=60, pool_maxsize=60, max_retries=0)
+    session.mount("http://", adapter)
+    session.mount("https://", adapter)
+    session.headers.update({
+        "User-Agent": "Mozilla/5.0 (DNH-Matrix-Scanner/3.3)",
+        "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+    })
+
+    found, lock = [], threading.Lock()
+    done = {"n": 0}
+    stop = threading.Event()
+    t0 = time.time()
+
+    def probe(path):
+        if stop.is_set(): return None
+        url = f"{base}/{path}"
+        try:
+            r = session.get(url, timeout=8, allow_redirects=False, verify=False)
+            if r.status_code == 200:
+                return (url, len(r.content))
+        except Exception:
+            pass
+        return None
+
+    try:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=60) as ex:
+            futures = {ex.submit(probe, p): p for p in paths}
+            for f in concurrent.futures.as_completed(futures):
+                if stop.is_set(): break
+                res = f.result()
+                with lock:
+                    done["n"] += 1
+                    if res:
+                        url, size = res
+                        found.append((url, size))
+                        print(f"  {BG}[200]{D} {url}  ({size} bytes)")
+                    if done["n"] % 20 == 0:
+                        sys.stdout.write(
+                            f"\r{G}[*]{D} {done['n']}/{len(paths)} "
+                            f"| Found: {len(found)}   ")
+                        sys.stdout.flush()
+    except KeyboardInterrupt:
+        stop.set()
+        print(f"\n{Y}[!]{D} Stopped by user.")
+    finally:
+        session.close()
+
+    dt = time.time() - t0
+    sys.stdout.write("\r" + " " * 80 + "\r")
+    sys.stdout.flush()
+
+    print(f"\n{BG}╔══ VALID ADMINS (200 OK) ══╗{D}")
+    if found:
+        for url, size in found:
+            print(f"  {G}[+]{D} {url}   ({size}b)")
+    else:
+        print(f"  {Y}No 200 OK admin panels found.{D}")
+    print(f"\n{G}[✓]{D} {len(found)} valid / {done['n']} scanned in {dt:.1f}s")
+
+    _pause()
+
+# ============================================================
+#   VULNERABILITY SCANNER
+# ============================================================
+SEC_HEADERS = [
+    "Strict-Transport-Security", "Content-Security-Policy",
+    "X-Frame-Options", "X-Content-Type-Options",
+    "Referrer-Policy", "Permissions-Policy",
+]
+EXPOSED_FILES = [
+    ".git/config", ".env", "robots.txt", "backup.zip",
+    "backup.sql", "phpinfo.php", "server-status",
+    ".htaccess", "config.php.bak", "web.config",
+]
+COMMON_PORTS = [21, 22, 23, 25, 80, 443, 3306, 5432, 6379, 8080, 8443]
+
+def _port_scan(host):
+    open_ports = []
+    def _one(p):
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.settimeout(1.5)
+        try:
+            if s.connect_ex((host, p)) == 0: return p
+        except Exception: pass
+        finally: s.close()
+        return None
+    with concurrent.futures.ThreadPoolExecutor(max_workers=11) as ex:
+        for r in ex.map(_one, COMMON_PORTS):
+            if r: open_ports.append(r)
+    return sorted(open_ports)
+
+def tool_vuln_scanner():
+    _header("VULNERABILITY SCANNER")
+    target_in = ask("Target URL or File (.txt): ")
+    if not target_in: return
+
+    targets = []
+    if os.path.isfile(target_in):
+        print(f"{Y}[i]{D} Reading targets from file...")
+        try:
+            with open(target_in, 'r', encoding="utf-8", errors="ignore") as f:
+                targets = [l.strip() for l in f if l.strip() and not l.startswith('#')]
+        except Exception as e:
+            print(f"{R}[!]{D} File read error: {e}")
+            _pause(); return
+    else:
+        targets = [target_in]
+
+    if not targets:
+        print(f"{R}[!]{D} No targets found.")
+        _pause(); return
+
+    for url in targets:
+        if not url.startswith(("http://", "https://")):
+            url = "https://" + url
+        base = url.rstrip("/")
+        
+        print(f"\n{BG}╔══ SCANNING TARGET: {base} ══╗{D}")
+        
+        # 1. Resolve Real IP
+        host = base.split("://", 1)[1].split("/")[0].split(":")[0]
+        ip_addr = None
+        try:
+            ip_addr = socket.gethostbyname(host)
+            print(f"{G}[✓]{D} Real IP     : {C}{ip_addr}{D}")
+        except Exception as e:
+            print(f"{R}[!]{D} Could not resolve IP: {e}")
+
+        # 2. HTTP Status & Info
+        try:
+            r = requests.get(base, timeout=10, verify=False)
+            print(f"{G}[✓]{D} Status      : {r.status_code}")
+            print(f"{G}[✓]{D} Server      : {r.headers.get('Server', '?')}")
+            print(f"{G}[✓]{D} Powered-By  : {r.headers.get('X-Powered-By', 'not disclosed')}")
+            
+            # Open Directory Check (Root)
+            html_text = r.text.lower()
+            if "index of /" in html_text or "directory listing for" in html_text:
+                print(f"  {Y}[VULN]{D} Open Directory Listing Detected (Root)")
+            else:
+                print(f"  {G}[OK]{D} No obvious open directory at root")
+
+            # 3. Security Headers
+            print(f"\n{BG}[*] Security Headers:{D}")
+            for h in SEC_HEADERS:
+                if h in r.headers:
+                    print(f"  {G}[OK]{D}      {h}")
+                else:
+                    print(f"  {Y}[MISSING]{D} {h}")
+
+            # 4. Exposed Files & Open Dirs
+            print(f"\n{BG}[*] Exposed Files & Open Dirs:{D}")
+            any_exposed = False
+            for p in EXPOSED_FILES:
+                x_url = f"{base}/{p}"
+                try:
+                    x = requests.get(x_url, timeout=6, verify=False)
+                    if x.status_code == 200:
+                        print(f"  {Y}[FOUND]{D} {x_url} ({len(x.content)} bytes)")
+                        any_exposed = True
+                        if "index of /" in x.text.lower():
+                            print(f"    {Y}-> Open Directory!{D}")
+                except Exception: pass
+            if not any_exposed:
+                print(f"  {G}[clean]{D} no obvious exposed files")
+
+            # 5. Port Scan
+            if ip_addr:
+                print(f"\n{BG}[*] Port Scan ({ip_addr}):{D}")
+                ports = _port_scan(ip_addr)
+                if ports:
+                    for p in ports:
+                        print(f"  {Y}[OPEN]{D} {p}")
+                else:
+                    print(f"  {G}[none]{D} of common ports reachable")
+
+        except Exception as e:
+            print(f"{R}[!]{D} Failed to connect to target: {e}")
+
+    print(f"\n{C}[i]{D} Informational only. Manually verify before concluding.")
+    _pause()
+
+# ============================================================
+#   DEFACE PAGE MAKER (5 Templates)
+# ============================================================
+TPL_NEON_GREEN = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Owned by {hacker}</title>
+<style>
+*{{margin:0;padding:0;box-sizing:border-box}}
+body{{height:100vh;display:flex;flex-direction:column;align-items:center;
+justify-content:center;background:#000;color:#00ff41;
+font-family:'Courier New',monospace;text-align:center;overflow:hidden}}
+h1{{font-size:clamp(2.5rem,10vw,8rem);letter-spacing:.3rem;
+text-shadow:0 0 20px #00ff41,0 0 60px #00ff41;animation:flicker 2s infinite}}
+p{{margin-top:1.5rem;font-size:1.2rem;color:#0f8}}
+.sub{{color:#0a0;margin-top:.5rem;font-size:.9rem}}
+@keyframes flicker{{0%,19%,21%,23%,25%,54%,56%,100%{{opacity:1}}
+20%,22%,24%,55%{{opacity:.4}}}}
+.scan{{position:fixed;top:0;left:0;width:100%;height:4px;
+background:linear-gradient(90deg,transparent,#00ff41,transparent);
+animation:scan 3s linear infinite}}
+@keyframes scan{{0%{{transform:translateY(0)}}100%{{transform:translateY(100vh)}}}}
+</style></head><body><div class="scan"></div>
+<h1>{hacker}</h1><p>{message}</p>
+<div class="sub">DNH HACKING LAB • {date}</div></body></html>"""
+
+TPL_MATRIX = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Owned by {hacker}</title>
+<style>
+*{{margin:0;padding:0;box-sizing:border-box}}
+body{{height:100vh;background:#000;color:#0f0;overflow:hidden;
+font-family:'Courier New',monospace;display:flex;flex-direction:column;
+align-items:center;justify-content:center;text-align:center}}
+canvas{{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0}}
+.content{{position:relative;z-index:1}}
+h1{{font-size:clamp(2.5rem,10vw,7rem);letter-spacing:.3rem;
+text-shadow:0 0 20px #0f0,0 0 40px #0f0}}
+p{{margin-top:1.5rem;font-size:1.2rem;color:#fff}}
+.sub{{color:#0a0;margin-top:.5rem;font-size:.9rem}}
+</style></head><body>
+<canvas id="m"></canvas>
+<div class="content"><h1>{hacker}</h1><p>{message}</p>
+<div class="sub">DNH HACKING LAB • {date}</div></div>
+<script>
+const c=document.getElementById('m'),x=c.getContext('2d');
+c.width=innerWidth;c.height=innerHeight;
+const cols=Math.floor(c.width/16),y=Array(cols).fill(0);
+const chars='DNHHACKINGLAB0123456789'.split('');
+setInterval(()=>{{
+x.fillStyle='rgba(0,0,0,.06)';x.fillRect(0,0,c.width,c.height);
+x.fillStyle='#0f0';x.font='16px monospace';
+y.forEach((v,i)=>{{x.fillText(chars[Math.random()*chars.length|0],i*16,v);
+y[i]=(v>c.height&&Math.random()>0.975)?0:v+16;}});}},50);
+</script></body></html>"""
+
+TPL_GLITCH = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Owned by {hacker}</title>
+<style>
+*{{margin:0;padding:0;box-sizing:border-box}}
+body{{height:100vh;background:#000a00;display:flex;flex-direction:column;
+align-items:center;justify-content:center;text-align:center;
+font-family:'Courier New',monospace;overflow:hidden;color:#00ff41}}
+h1{{position:relative;font-size:clamp(2.5rem,10vw,8rem);
+letter-spacing:.3rem;color:#00ff41;text-shadow:0 0 20px #00ff41}}
+h1::before,h1::after{{content:'{hacker}';position:absolute;top:0;left:0;
+width:100%;height:100%;background:#000a00}}
+h1::before{{color:#0f0;animation:glitch 2s infinite;clip-path:inset(0 0 60% 0)}}
+h1::after{{color:#fff;animation:glitch 2s infinite reverse;clip-path:inset(60% 0 0 0)}}
+@keyframes glitch{{0%{{transform:translate(0)}}20%{{transform:translate(-4px,2px)}}
+40%{{transform:translate(4px,-2px)}}60%{{transform:translate(-3px,-2px)}}
+80%{{transform:translate(3px,2px)}}100%{{transform:translate(0)}}}}
+p{{margin-top:1.5rem;font-size:1.2rem;color:#0f8}}
+.sub{{color:#080;margin-top:.5rem;font-size:.9rem}}
+</style></head><body><h1>{hacker}</h1><p>{message}</p>
+<div class="sub">DNH HACKING LAB • {date}</div></body></html>"""
+
+TPL_RED_SKULL = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hacked by {hacker}</title>
+<style>
+*{{margin:0;padding:0;box-sizing:border-box}}
+body{{height:100vh;background:#110000;display:flex;flex-direction:column;
+align-items:center;justify-content:center;text-align:center;color:#ff0000;
+font-family:'Courier New',monospace;overflow:hidden}}
+h1{{font-size:clamp(3rem,12vw,9rem);text-transform:uppercase;
+text-shadow:0 0 10px #ff0000, 0 0 30px #ff0000, 0 0 50px #ff0000;}}
+p{{margin-top:1.5rem;font-size:1.5rem;color:#fff;font-weight:bold;letter-spacing:2px}}
+.sub{{color:#ff4444;margin-top:1rem;font-size:1rem;border-top:1px solid #ff0000;padding-top:10px}}
+.skull{{font-size:5rem;margin-bottom:20px;animation:pulse 1.5s infinite}}
+@keyframes pulse{{0%{{transform:scale(1);opacity:1}}50%{{transform:scale(1.1);opacity:0.7}}100%{{transform:scale(1);opacity:1}}}}
+</style></head><body>
+<div class="skull">☠️</div>
+<h1>{hacker}</h1><p>{message}</p>
+<div class="sub">DNH HACKING LAB • {date}</div></body></html>"""
+
+TPL_ANONYMOUS = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>We are {hacker}</title>
+<style>
+*{{margin:0;padding:0;box-sizing:border-box}}
+body{{height:100vh;background:#000;display:flex;flex-direction:column;
+align-items:center;justify-content:center;text-align:center;color:#00ff00;
+font-family:'Courier New',monospace;overflow:hidden}}
+.mask{{font-size:8rem;filter:drop-shadow(0 0 20px #00ff00);margin-bottom:20px}}
+h1{{font-size:clamp(2rem,8vw,5rem);text-shadow:0 0 10px #00ff00}}
+p{{margin-top:1.5rem;font-size:1.2rem;color:#fff}}
+.sub{{color:#00aa00;margin-top:1rem;font-size:0.9rem}}
+.bg{{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;opacity:0.1;
+background:repeating-linear-gradient(0deg, transparent, transparent 2px, #00ff00 2px, #00ff00 4px);}}
+</style></head><body>
+<div class="bg"></div>
+<div class="mask">👤</div>
+<h1>WE ARE {hacker}</h1><p>{message}</p>
+<div class="sub">DNH HACKING LAB • {date}</div></body></html>"""
+
+TPL_CYBERPUNK = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>System Breached by {hacker}</title>
+<style>
+*{{margin:0;padding:0;box-sizing:border-box}}
+body{{height:100vh;background:#050505;display:flex;flex-direction:column;
+align-items:center;justify-content:center;text-align:center;color:#fcee0a;
+font-family:'Courier New',monospace;overflow:hidden}}
+h1{{font-size:clamp(2.5rem,10vw,7rem);text-transform:uppercase;
+color:#fcee0a; text-shadow: 3px 3px 0 #ff003c; letter-spacing:5px;}}
+p{{margin-top:1.5rem;font-size:1.2rem;color:#00f0ff;text-shadow:0 0 5px #00f0ff}}
+.sub{{color:#ff003c;margin-top:1rem;font-size:0.9rem;letter-spacing:2px}}
+.border-box{{padding: 40px; border: 3px solid #00f0ff; box-shadow: 0 0 20px #00f0ff, inset 0 0 20px #00f0ff;}}
+</style></head><body>
+<div class="border-box">
+<h1>{hacker}</h1><p>{message}</p>
+<div class="sub">DNH HACKING LAB • {date}</div>
+</div></body></html>"""
+
+TEMPLATES = {
+    "1": ("Neon Green", TPL_NEON_GREEN),
+    "2": ("Matrix Rain", TPL_MATRIX),
+    "3": ("Green Glitch", TPL_GLITCH),
+    "4": ("Red Skull", TPL_RED_SKULL),
+    "5": ("Anonymous", TPL_ANONYMOUS),
+    "6": ("Cyberpunk", TPL_CYBERPUNK),
+}
+
+def tool_deface_maker():
+    _header("DEFACE PAGE MAKER")
+    print(f"{Y}[i]{D} HTML page generator for YOUR OWN site / lab.\n")
+    print(f"{BG}Select style:{D}")
+    for k, (name, _) in TEMPLATES.items():
+        print(f"  {G}[{k}]{D} {name}")
+    style = ask("\nStyle [1-6]: ") or "1"
+    if style not in TEMPLATES: style = "1"
+    name, tpl = TEMPLATES[style]
+
+    hacker  = ask("Your handle: ") or "DNH"
+    message = ask("Message: ") or "Owned by DNH"
+    fname   = ask("Filename [index.html]: ") or "index.html"
+    if not fname.endswith((".html", ".htm")): fname += ".html"
+
+    html = tpl.format(hacker=hacker, message=message,
+                      date=datetime.now().strftime("%Y-%m-%d %H:%M"))
+    with open(fname, "w", encoding="utf-8") as f:
+        f.write(html)
+    print(f"\n{G}[✓]{D} Style  : {name}")
+    print(f"{G}[✓]{D} Saved  : {os.path.abspath(fname)}")
+    _pause()
+
+# ============================================================
+#   TOOL HELPERS
+# ============================================================
+def _has_cmd(cmd):
+    return shutil.which(cmd.split()[0]) is not None
+
+def _run(cmd):
+    print(f"\n{G}[*] Running:{D} {C}{cmd}{D}\n")
+    try:
+        r = subprocess.run(cmd, shell=True)
+        if r.returncode != 0:
+            print(f"\n{Y}[i]{D} Exited with code {r.returncode}")
+    except KeyboardInterrupt:
+        print(f"\n{Y}[!]{D} Interrupted by user.")
+    except Exception as e:
+        print(f"\n{R}[!]{D} Error: {e}")
+    _pause()
+
+def _ensure_install(name, check, install):
+    if _has_cmd(check):
+        return True
+    print(f"\n{Y}[!]{D} {name} not installed.")
+    print(f"{Y}[i]{D} Install command: {C}{install}{D}")
+    if ask("Install now? (y/n): ").lower() != "y":
+        return False
+    print(f"\n{G}[*]{D} Installing {name}...")
+    try:
+        subprocess.run(install, shell=True, check=True)
+        print(f"\n{G}[✓]{D} {name} installed.")
+        return True
+    except subprocess.CalledProcessError as e:
+        print(f"\n{R}[!]{D} Install failed (exit {e.returncode}).")
+        return False
+
+def _ensure_go():
+    if _has_cmd("go"):
+        return True
+    print(f"\n{Y}[!]{D} Go compiler not installed.")
+    if ask("Install Go? (y/n): ").lower() != "y":
+        return False
+    try:
+        subprocess.run("pkg install -y golang", shell=True, check=True)
+        return True
+    except Exception:
+        return False
+
+def _install_go_tool(name, go_pkg):
+    if not _ensure_go(): return False
+    print(f"\n{G}[*]{D} Installing {name} (via Go)...")
+    cmd = (f"go install {go_pkg} && "
+           f"cp $HOME/go/bin/{name} $PREFIX/bin/ 2>/dev/null || true")
+    try:
+        subprocess.run(cmd, shell=True, check=True)
+        return _has_cmd(name)
+    except Exception:
+        return False
+
+def _simple_tool(name, check_cmd, install_cmd, examples, actions):
+    _header(f"{name.upper()} • TOOL")
+    if check_cmd and not _ensure_install(name, check_cmd, install_cmd):
+        return
+    print(f"{BG}Common commands:{D}\n")
+    for cmd, desc in examples:
+        print(f"  {C}{cmd}{D}    {Y}{desc}{D}")
+    print(f"\n{BG}Options:{D}")
+    for key, desc, _, _ in actions:
+        print(f"  {G}[{key}]{D} {desc}")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    for key, desc, template, placeholders in actions:
+        if ch == key:
+            cmd = template
+            for ph in placeholders:
+                v = ask(f"{ph}: ")
+                if not v: return
+                cmd = cmd.replace("{" + ph + "}", v, 1)
+            _run(cmd)
+            return
+    print(f"{R}Invalid.{D}")
+    time.sleep(0.6)
+
+# ============================================================
+#   TOOLS
+# ============================================================
+def tool_sqlmap():
+    _header("SQLMAP • SQL INJECTION SCANNER")
+    if not _ensure_install("SQLMap", "sqlmap", "pip install sqlmap"): return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}sqlmap -u \"http://t.com/p.php?id=1\"{D}    {Y}basic scan{D}")
+    print(f"  {C}sqlmap -u \"URL\" --dbs{D}                    {Y}list DBs{D}")
+    print(f"  {C}sqlmap -u \"URL\" --dump-all{D}               {Y}dump everything{D}")
+    print(f"  {C}sqlmap -r request.txt{D}                     {Y}from file{D}")
+    print(f"  {C}sqlmap -u \"URL\" --os-shell{D}               {Y}OS shell{D}\n")
+    print(f"  {G}[1]{D} Basic scan")
+    print(f"  {G}[2]{D} List databases")
+    print(f"  {G}[3]{D} Dump all")
+    print(f"  {G}[4]{D} POST form")
+    print(f"  {G}[5]{D} From request file")
+    print(f"  {G}[6]{D} Bypass WAF (tamper)")
+    print(f"  {G}[7]{D} OS shell")
+    print(f"  {G}[8]{D} Custom command")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1":
+        u = ask("URL: "); _run(f'sqlmap -u "{u}" --batch')
+    elif ch == "2":
+        u = ask("URL: "); _run(f'sqlmap -u "{u}" --dbs --batch')
+    elif ch == "3":
+        u = ask("URL: "); _run(f'sqlmap -u "{u}" --dump-all --batch')
+    elif ch == "4":
+        u = ask("URL: "); d = ask("POST data: ")
+        _run(f'sqlmap -u "{u}" --data="{d}" --batch')
+    elif ch == "5":
+        _run(f"sqlmap -r {ask('File: ')} --batch")
+    elif ch == "6":
+        u = ask("URL: "); t = ask("Tamper [space2comment]: ") or "space2comment"
+        _run(f'sqlmap -u "{u}" --tamper={t} --batch')
+    elif ch == "7":
+        u = ask("URL: "); _run(f'sqlmap -u "{u}" --os-shell')
+    elif ch == "8":
+        _run(ask("Full command: "))
+
+def tool_nmap():
+    _simple_tool(
+        "Nmap", "nmap", "pkg install -y nmap",
+        [("nmap -F target.com", "quick scan"),
+         ("nmap -p- target.com", "all ports"),
+         ("nmap -sV target.com", "service detect"),
+         ("nmap -A target.com", "aggressive"),
+         ("nmap --script vuln target.com", "vuln scripts")],
+        [("1", "Quick port scan", "nmap -F {target}", ["target"]),
+         ("2", "Full port scan", "nmap -p- {target}", ["target"]),
+         ("3", "Service + version", "nmap -sV {target}", ["target"]),
+         ("4", "OS detection", "nmap -O {target}", ["target"]),
+         ("5", "Aggressive scan", "nmap -A {target}", ["target"]),
+         ("6", "Ping sweep subnet", "nmap -sn {subnet}", ["subnet"]),
+         ("7", "Vuln scripts", "nmap --script vuln {target}", ["target"]),
+         ("8", "Custom", "{cmd}", ["cmd"])])
+
+def tool_wpscan():
+    _header("WPSCAN • WORDPRESS VULN SCANNER")
+    if not _has_cmd("wpscan"):
+        print(f"{Y}[!]{D} WPScan not installed (needs Ruby, ~200MB).")
+        if ask("Install now? (y/n): ").lower() == "y":
+            _run("pkg install -y ruby && gem install wpscan --no-document")
+        else:
+            return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}wpscan --url http://site.com{D}            {Y}basic scan{D}")
+    print(f"  {C}wpscan --url URL -e u{D}                  {Y}users{D}")
+    print(f"  {C}wpscan --url URL -e ap{D}                 {Y}plugins{D}")
+    print(f"  {C}wpscan --url URL -e at,ap,u{D}            {Y}everything{D}\n")
+    print(f"  {G}[1]{D} Basic scan")
+    print(f"  {G}[2]{D} Enumerate users")
+    print(f"  {G}[3]{D} Enumerate plugins")
+    print(f"  {G}[4]{D} Enumerate themes")
+    print(f"  {G}[5]{D} Aggressive all")
+    print(f"  {G}[6]{D} Custom command")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"wpscan --url {ask('URL: ')} --no-update")
+    elif ch == "2": _run(f"wpscan --url {ask('URL: ')} -e u --no-update")
+    elif ch == "3": _run(f"wpscan --url {ask('URL: ')} -e ap --no-update")
+    elif ch == "4": _run(f"wpscan --url {ask('URL: ')} -e at --no-update")
+    elif ch == "5": _run(f"wpscan --url {ask('URL: ')} -e at,ap,u --no-update")
+    elif ch == "6": _run(ask("Full command: "))
+
+def tool_hydra():
+    _simple_tool(
+        "Hydra", "hydra", "pkg install -y hydra",
+        [("hydra -l user -P pass.txt ssh://IP", "SSH brute"),
+         ("hydra -l user -P pass.txt ftp://IP", "FTP brute"),
+         ("hydra -l root -P pass.txt IP mysql", "MySQL brute")],
+        [("1", "SSH brute", "hydra -l {user} -P {wordlist} ssh://{ip}",
+          ["user", "wordlist", "ip"]),
+         ("2", "FTP brute", "hydra -l {user} -P {wordlist} ftp://{ip}",
+          ["user", "wordlist", "ip"]),
+         ("3", "MySQL brute", "hydra -l root -P {wordlist} {ip} mysql",
+          ["wordlist", "ip"]),
+         ("4", "HTTP basic auth",
+          "hydra -l {user} -P {wordlist} {ip} http-get /admin",
+          ["user", "wordlist", "ip"]),
+         ("5", "Custom", "{cmd}", ["cmd"])])
+
+def tool_metasploit():
+    _header("METASPLOIT FRAMEWORK")
+    print(f"{Y}[!]{D} Large download (~500MB+).")
+    if not _has_cmd("msfconsole"):
+        if ask("Install now? (y/n): ").lower() == "y":
+            _run("pkg install -y unstable-repo && pkg install -y metasploit")
+        else:
+            return
+    print(f"\n{BG}Quick commands (inside msfconsole):{D}\n")
+    print(f"  {C}msfconsole{D}                    {Y}start framework{D}")
+    print(f"  {C}search ms17_010{D}               {Y}find exploit{D}")
+    print(f"  {C}use exploit/...{D}               {Y}select module{D}")
+    print(f"  {C}show options{D}                  {Y}view fields{D}")
+    print(f"  {C}set RHOSTS 1.2.3.4{D}            {Y}target{D}")
+    print(f"  {C}set LHOST 5.6.7.8{D}             {Y}your IP{D}")
+    print(f"  {C}run{D} / {C}exploit{D}                  {Y}launch{D}")
+    print(f"  {C}sessions -i 1{D}                 {Y}interact{D}\n")
+    if ask("Launch msfconsole now? (y/n): ").lower() == "y":
+        _run("msfconsole")
+
+def tool_dirsearch():
+    _simple_tool(
+        "Dirsearch", "dirsearch", "pip install dirsearch",
+        [("dirsearch -u http://site.com", "basic"),
+         ("dirsearch -u URL -e php,html", "with extensions")],
+        [("1", "Basic scan", "dirsearch -u {url}", ["url"]),
+         ("2", "With extensions", "dirsearch -u {url} -e php,html,js,aspx", ["url"]),
+         ("3", "Custom wordlist", "dirsearch -u {url} -w {wordlist}", ["url", "wordlist"]),
+         ("4", "Custom", "{cmd}", ["cmd"])])
+
+def tool_subfinder():
+    _header("SUBFINDER • SUBDOMAIN ENUM")
+    if not _has_cmd("subfinder"):
+        if not _install_go_tool("subfinder",
+                "github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest"):
+            return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}subfinder -d site.com{D}                 {Y}basic{D}")
+    print(f"  {C}subfinder -d site.com -o subs.txt{D}     {Y}save to file{D}")
+    print(f"  {C}subfinder -d site.com -silent{D}         {Y}silent mode{D}\n")
+    print(f"  {G}[1]{D} Basic scan")
+    print(f"  {G}[2]{D} Save to file")
+    print(f"  {G}[3]{D} Silent mode")
+    print(f"  {G}[4]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"subfinder -d {ask('Domain: ')}")
+    elif ch == "2": _run(f"subfinder -d {ask('Domain: ')} -o {ask('Output: ')}")
+    elif ch == "3": _run(f"subfinder -d {ask('Domain: ')} -silent")
+    elif ch == "4": _run(ask("Command: "))
+
+def tool_gobuster():
+    _header("GOBUSTER • DIR/DNS BRUTE")
+    if not _has_cmd("gobuster"):
+        if not _install_go_tool("gobuster", "github.com/OJ/gobuster/v3@latest"):
+            return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}gobuster dir -u URL -w wordlist.txt{D}   {Y}dir brute{D}")
+    print(f"  {C}gobuster dns -d site.com -w wl.txt{D}    {Y}dns brute{D}\n")
+    print(f"  {G}[1]{D} Dir brute")
+    print(f"  {G}[2]{D} DNS brute")
+    print(f"  {G}[3]{D} Vhost brute")
+    print(f"  {G}[4]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1":
+        _run(f"gobuster dir -u {ask('URL: ')} -w {ask('Wordlist: ')}")
+    elif ch == "2":
+        _run(f"gobuster dns -d {ask('Domain: ')} -w {ask('Wordlist: ')}")
+    elif ch == "3":
+        _run(f"gobuster vhost -u {ask('URL: ')} -w {ask('Wordlist: ')}")
+    elif ch == "4": _run(ask("Command: "))
+
+def tool_nikto():
+    _header("NIKTO • WEB SERVER SCANNER")
+    if not _has_cmd("nikto"):
+        print(f"{Y}[!]{D} Nikto not installed.")
+        if ask("Install now? (y/n): ").lower() == "y":
+            _run("pkg install -y perl git && "
+                 "git clone https://github.com/sullo/nikto.git $HOME/nikto && "
+                 "ln -sf $HOME/nikto/program/nikto.pl $PREFIX/bin/nikto && "
+                 "chmod +x $HOME/nikto/program/nikto.pl")
+        else:
+            return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}nikto -h http://site.com{D}        {Y}basic{D}")
+    print(f"  {C}nikto -h https://site.com -ssl{D}  {Y}SSL{D}\n")
+    print(f"  {G}[1]{D} Basic scan")
+    print(f"  {G}[2]{D} SSL scan")
+    print(f"  {G}[3]{D} Custom port")
+    print(f"  {G}[4]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"nikto -h {ask('URL: ')}")
+    elif ch == "2": _run(f"nikto -h {ask('URL: ')} -ssl")
+    elif ch == "3": _run(f"nikto -h {ask('Host: ')} -p {ask('Port: ')}")
+    elif ch == "4": _run(ask("Command: "))
+
+def tool_whatweb():
+    _simple_tool(
+        "WhatWeb", "whatweb", "pkg install -y whatweb",
+        [("whatweb http://site.com", "basic"),
+         ("whatweb -a 3 http://site.com", "aggressive")],
+        [("1", "Basic", "whatweb {url}", ["url"]),
+         ("2", "Aggressive", "whatweb -a 3 {url}", ["url"]),
+         ("3", "Verbose", "whatweb -v {url}", ["url"]),
+         ("4", "Custom", "{cmd}", ["cmd"])])
+
+def tool_nuclei():
+    _header("NUCLEI • FAST VULN SCANNER")
+    if not _has_cmd("nuclei"):
+        if not _install_go_tool("nuclei",
+                "github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest"):
+            return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}nuclei -u http://site.com{D}          {Y}basic{D}")
+    print(f"  {C}nuclei -u URL -severity high{D}       {Y}high only{D}")
+    print(f"  {C}nuclei -u URL -t cves/{D}             {Y}CVE templates{D}")
+    print(f"  {C}nuclei -l urls.txt{D}                 {Y}list of URLs{D}\n")
+    print(f"  {G}[1]{D} Basic scan")
+    print(f"  {G}[2]{D} High severity only")
+    print(f"  {G}[3]{D} CVE templates")
+    print(f"  {G}[4]{D} Scan URL list")
+    print(f"  {G}[5]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"nuclei -u {ask('URL: ')}")
+    elif ch == "2": _run(f"nuclei -u {ask('URL: ')} -severity high")
+    elif ch == "3": _run(f"nuclei -u {ask('URL: ')} -t cves/")
+    elif ch == "4": _run(f"nuclei -l {ask('URLs file: ')}")
+    elif ch == "5": _run(ask("Command: "))
+
+def tool_ffuf():
+    _header("FFUF • FAST WEB FUZZER")
+    if not _has_cmd("ffuf"):
+        if not _install_go_tool("ffuf", "github.com/ffuf/ffuf/v2@latest"):
+            return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}ffuf -u http://t.com/FUZZ -w wl.txt{D}       {Y}dir brute{D}")
+    print(f"  {C}ffuf -u http://t.com/ -H \"Host: FUZZ.t.com\" -w wl.txt{D}  {Y}vhost{D}")
+    print(f"  {C}ffuf -u http://t.com/api?p=FUZZ -w wl.txt{D}   {Y}param fuzz{D}\n")
+    print(f"  {G}[1]{D} Directory fuzz")
+    print(f"  {G}[2]{D} Vhost fuzz")
+    print(f"  {G}[3]{D} Parameter fuzz")
+    print(f"  {G}[4]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1":
+        _run(f"ffuf -u {ask('URL (use FUZZ): ')} -w {ask('Wordlist: ')}")
+    elif ch == "2":
+        _run(f"ffuf -u {ask('URL (e.g. http://t.com/)')} -H \"Host: FUZZ.{ask('Domain: ')}\" -w {ask('Wordlist: ')}")
+    elif ch == "3":
+        _run(f"ffuf -u {ask('URL with FUZZ: ')} -w {ask('Wordlist: ')}")
+    elif ch == "4": _run(ask("Command: "))
+
+def tool_wfuzz():
+    _header("WFUZZ • WEB FUZZER")
+    if not _ensure_install("Wfuzz", "wfuzz", "pip install wfuzz"): return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}wfuzz -w wl.txt http://t.com/FUZZ{D}     {Y}dir fuzz{D}")
+    print(f"  {C}wfuzz -w wl.txt -b cookie=val http://t.com/FUZZ{D}  {Y}with auth{D}\n")
+    print(f"  {G}[1]{D} Directory fuzz")
+    print(f"  {G}[2]{D} With cookie")
+    print(f"  {G}[3]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1":
+        _run(f"wfuzz -w {ask('Wordlist: ')} {ask('URL with FUZZ: ')}")
+    elif ch == "2":
+        _run(f"wfuzz -w {ask('Wordlist: ')} -b {ask('Cookie: ')} {ask('URL with FUZZ: ')}")
+    elif ch == "3": _run(ask("Command: "))
+
+def tool_xsstrike():
+    _header("XSSTRIKE • XSS SCANNER")
+    if not _has_cmd("xsstrike"):
+        print(f"{Y}[!]{D} XSStrike not installed.")
+        if ask("Install now? (y/n): ").lower() != "y":
+            return
+        _run("pkg install -y git python && "
+             "git clone https://github.com/s0md3v/XSStrike.git $HOME/XSStrike && "
+             "cd $HOME/XSStrike && pip install -r requirements.txt")
+        print(f"\n{Y}[i]{D} XSStrike is at $HOME/XSStrike/xsstrike.py")
+        return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}xsstrike -u \"http://t.com/p.php?id=1\"{D}    {Y}scan URL{D}")
+    print(f"  {C}xsstrike -u URL --crawl{D}                   {Y}crawl site{D}\n")
+    print(f"  {G}[1]{D} Scan URL")
+    print(f"  {G}[2]{D} Scan with crawl")
+    print(f"  {G}[3]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"python3 $HOME/XSStrike/xsstrike.py -u '{ask('URL: ')}'")
+    elif ch == "2": _run(f"python3 $HOME/XSStrike/xsstrike.py -u '{ask('URL: ')}' --crawl")
+    elif ch == "3": _run(ask("Command: "))
+
+def tool_commix():
+    _header("COMMIX • COMMAND INJECTION")
+    if not _has_cmd("commix"):
+        print(f"{Y}[!]{D} Commix not installed.")
+        if ask("Install now? (y/n): ").lower() != "y":
+            return
+        _run("pkg install -y git python && "
+             "git clone https://github.com/commixproject/commix.git $HOME/commix && "
+             "ln -sf $HOME/commix/commix.py $PREFIX/bin/commix && "
+             "chmod +x $HOME/commix/commix.py")
+        return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}commix -u \"http://t.com/p.php?cmd=1\"{D}   {Y}scan URL{D}")
+    print(f"  {C}commix --url=\"URL\" --data=\"cmd=1\"{D}      {Y}POST{D}\n")
+    print(f"  {G}[1]{D} GET URL scan")
+    print(f"  {G}[2]{D} POST form scan")
+    print(f"  {G}[3]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"python3 $HOME/commix/commix.py -u '{ask('URL: ')}'")
+    elif ch == "2":
+        u = ask("URL: "); d = ask("POST data: ")
+        _run(f"python3 $HOME/commix/commix.py --url='{u}' --data='{d}'")
+    elif ch == "3": _run(ask("Command: "))
+
+def tool_theharvester():
+    _header("THEHARVESTER • OSINT / EMAIL RECON")
+    if not _ensure_install("theHarvester", "theHarvester",
+                           "pip install theHarvester"): return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}theHarvester -d site.com -b google{D}    {Y}basic OSINT{D}")
+    print(f"  {C}theHarvester -d site.com -b all{D}       {Y}all sources{D}\n")
+    print(f"  {G}[1]{D} Google recon")
+    print(f"  {G}[2]{D} All sources")
+    print(f"  {G}[3]{D} Bing recon")
+    print(f"  {G}[4]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"theHarvester -d {ask('Domain: ')} -b google")
+    elif ch == "2": _run(f"theHarvester -d {ask('Domain: ')} -b all")
+    elif ch == "3": _run(f"theHarvester -d {ask('Domain: ')} -b bing")
+    elif ch == "4": _run(ask("Command: "))
+
+def tool_wafw00f():
+    _header("WAFW00F • WAF DETECTION")
+    if not _ensure_install("WAFW00F", "wafw00f", "pip install wafw00f"): return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}wafw00f http://site.com{D}             {Y}detect WAF{D}")
+    print(f"  {C}wafw00f -a http://site.com{D}          {Y}test all{D}\n")
+    print(f"  {G}[1]{D} Basic detect")
+    print(f"  {G}[2]{D} Test all signatures")
+    print(f"  {G}[3]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"wafw00f {ask('URL: ')}")
+    elif ch == "2": _run(f"wafw00f -a {ask('URL: ')}")
+    elif ch == "3": _run(ask("Command: "))
+
+def tool_httpx():
+    _header("HTTPX • HTTP TOOLKIT")
+    if not _has_cmd("httpx"):
+        if not _install_go_tool("httpx",
+                "github.com/projectdiscovery/httpx/cmd/httpx@latest"):
+            return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}httpx -u http://site.com{D}           {Y}probe URL{D}")
+    print(f"  {C}httpx -l urls.txt -status-code{D}      {Y}bulk status{D}")
+    print(f"  {C}httpx -l urls.txt -title{D}            {Y}grab titles{D}\n")
+    print(f"  {G}[1]{D} Probe single URL")
+    print(f"  {G}[2]{D} Bulk status codes")
+    print(f"  {G}[3]{D} Grab titles")
+    print(f"  {G}[4]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"httpx -u {ask('URL: ')}")
+    elif ch == "2": _run(f"httpx -l {ask('URLs file: ')} -status-code")
+    elif ch == "3": _run(f"httpx -l {ask('URLs file: ')} -title")
+    elif ch == "4": _run(ask("Command: "))
+
+def tool_proot():
+    _header("PROOT LINUX (NON-ROOT)")
+    if not _has_cmd("proot-distro"):
+        if not _ensure_install("proot-distro", "proot-distro",
+                               "pkg install -y proot-distro"):
+            return
+    print(f"{BG}Available distros:{D}")
+    print(f"  {G}[1]{D} Install Kali       {C}proot-distro install kali{D}")
+    print(f"  {G}[2]{D} Install Ubuntu     {C}proot-distro install ubuntu{D}")
+    print(f"  {G}[3]{D} Install NetHunter  {C}proot-distro install kali-nethunter{D}")
+    print(f"  {G}[4]{D} Login Kali         {C}proot-distro login kali{D}")
+    print(f"  {G}[5]{D} Login Ubuntu       {C}proot-distro login ubuntu{D}")
+    print(f"  {G}[6]{D} List distros       {C}proot-distro list{D}")
+    print(f"  {G}[7]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run("proot-distro install kali")
+    elif ch == "2": _run("proot-distro install ubuntu")
+    elif ch == "3": _run("proot-distro install kali-nethunter")
+    elif ch == "4": _run("proot-distro login kali")
+    elif ch == "5": _run("proot-distro login ubuntu")
+    elif ch == "6": _run("proot-distro list")
+    elif ch == "7": _run(ask("Command: "))
+
+# ============================================================
+#   TOOLKIT MENU
+# ============================================================
+TOOL_MENU = [
+    ("1",  "SQLMap",       tool_sqlmap),
+    ("2",  "Nmap",         tool_nmap),
+    ("3",  "WPScan",       tool_wpscan),
+    ("4",  "Hydra",        tool_hydra),
+    ("5",  "Metasploit",   tool_metasploit),
+    ("6",  "Dirsearch",    tool_dirsearch),
+    ("7",  "Subfinder",    tool_subfinder),
+    ("8",  "Gobuster",     tool_gobuster),
+    ("9",  "Nikto",        tool_nikto),
+    ("10", "WhatWeb",      tool_whatweb),
+    ("11", "Nuclei",       tool_nuclei),
+    ("12", "ffuf",         tool_ffuf),
+    ("13", "Wfuzz",        tool_wfuzz),
+    ("14", "XSStrike",     tool_xsstrike),
+    ("15", "Commix",       tool_commix),
+    ("16", "theHarvester", tool_theharvester),
+    ("17", "WAFW00F",      tool_wafw00f),
+    ("18", "httpx",        tool_httpx),
+    ("19", "Proot Linux",  tool_proot),
+]
+
+def tool_toolkit():
+    while True:
+        banner()
+        w = term_width()
+        print(f"{BG}{B}╔══ HACKING TOOLKIT MANAGER ══╗{D}".center(w))
+        print(f"{Y}[i]{D} All tools with auto-install + examples.\n")
+        for key, name, _ in TOOL_MENU:
+            print(f"  {G}[{key:>2}]{D}  {name}")
+        print(f"\n  {R}[0]{D}  Back to main menu\n")
+        ch = ask("Select tool: ")
+        
+        if ch == "0" or not ch:
+            return
+        for key, name, fn in TOOL_MENU:
+            if ch == key:
+                fn()
+                return 
+        print(f"{R}Invalid choice.{D}"); time.sleep(0.6)
+
+# ============================================================
+#   MAIN MENU
+# ============================================================
+def menu():
+    while True:
+        banner()
+        w = term_width()
+        print(f"{BG}{B}  M A I N   M E N U  {D}")
+        print(f"{BG}{'─' * w}{D}")
+        print(f"{G}[1]{D} Admin Panel Finder  {BG}(200 OK only • fast){D}")
+        print(f"{G}[2]{D} Vulnerability Scanner {BG}(URL/File + IP Scan){D}")
+        print(f"{G}[3]{D} Deface Page Maker")
+        print(f"{G}[4]{D} Hacking Toolkit      {BG}(19 tools){D}")
+        print(f"{R}[0]{D} Exit")
+        print(f"{BG}{'─' * w}{D}\n")
+        ch = ask("Select option: ")
+
+        if ch == "0":
+            print(f"\n{BG}Thanks For Using This. Goodbye.{D}\n"); sys.exit(0)
+        elif ch == "1":
+            try: tool_admin_finder()
+            except KeyboardInterrupt: pass
+        elif ch == "2":
+            try: tool_vuln_scanner()
+            except KeyboardInterrupt: pass
+        elif ch == "3":
+            try: tool_deface_maker()
+            except KeyboardInterrupt: pass
+        elif ch == "4":
+            try: tool_toolkit()
+            except KeyboardInterrupt: pass
+        elif ch == "":
+            continue
+        else:
+            print(f"{R}Invalid choice.{D}"); time.sleep(0.6)
+
+if __name__ == "__main__":
+    try:
+        splash()
+        menu()
+    except KeyboardInterrupt:
+        print(f"\n{Y}Interrupted.{D}\n"); sys.exit(0)
+    except Exception as e:
+        print(f"\n{R}[!] Fatal error:{D} {e}")
+        sys.exit(1)
