@@ -1,25 +1,33 @@
 #!/usr/bin/env python3
 # ============================================================
-#   DNH HACKING LAB  •  Termux Matrix Edition  •  v3.3
+#   DNH HACKING LAB  •  Termux Matrix Edition  •  v3.4
 #   Green Matrix Theme  •  Non-Root  •  Single File
 #   For your own labs / scoped targets only.
 # ============================================================
-import os, sys, time, socket, shutil, subprocess, threading, random
+import os, sys, time, socket, shutil, subprocess, threading, random, warnings
 import concurrent.futures
 from datetime import datetime
+from urllib.parse import urljoin, urlparse, parse_qs
 
 try:
     import requests
+    from bs4 import BeautifulSoup
     from colorama import Fore, Style, init
     init(autoreset=True)
+    from requests.adapters import HTTPAdapter
+    from urllib3.util.retry import Retry
 except ImportError:
-    os.system("pip install requests colorama -q")
+    os.system("pip install requests colorama beautifulsoup4 -q")
     import requests
+    from bs4 import BeautifulSoup
     from colorama import Fore, Style, init
     init(autoreset=True)
+    from requests.adapters import HTTPAdapter
+    from urllib3.util.retry import Retry
 
 import urllib3
 urllib3.disable_warnings()
+warnings.filterwarnings("ignore")
 
 # ---------- Matrix GREEN palette ----------
 G  = Fore.GREEN
@@ -64,7 +72,7 @@ def banner():
     for line in BANNER.strip("\n").split("\n"):
         print(BG + B + line.center(w))
     print((BG + B + "H A C K I N G   L A B").center(w))
-    print((G + "Matrix Edition  •  Non-Root  •  v3.3").center(w))
+    print((G + "Matrix Edition  •  Non-Root  •  v3.4").center(w))
     print((G + "Real Hacking Lab  •  by DNH").center(w))
     print(BG + "═" * w)
 
@@ -82,7 +90,6 @@ def ask(prompt):
         return ""
 
 def _pause():
-    # Auto back remove kora hoyeche. 0 chaple back hobe.
     print(f"\n{R}[0]{D} Back to Main Menu")
     while True:
         ch = ask("Select option: ")
@@ -157,7 +164,7 @@ def tool_admin_finder():
     session.mount("http://", adapter)
     session.mount("https://", adapter)
     session.headers.update({
-        "User-Agent": "Mozilla/5.0 (DNH-Matrix-Scanner/3.3)",
+        "User-Agent": "Mozilla/5.0 (DNH-Matrix-Scanner/3.4)",
         "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
     })
 
@@ -215,7 +222,7 @@ def tool_admin_finder():
     _pause()
 
 # ============================================================
-#   VULNERABILITY SCANNER
+#   VULNERABILITY SCANNER  •  UPGRADED  •  v3.4
 # ============================================================
 SEC_HEADERS = [
     "Strict-Transport-Security", "Content-Security-Policy",
@@ -228,6 +235,41 @@ EXPOSED_FILES = [
     ".htaccess", "config.php.bak", "web.config",
 ]
 COMMON_PORTS = [21, 22, 23, 25, 80, 443, 3306, 5432, 6379, 8080, 8443]
+
+USER_AGENTS = [
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/118.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:109.0) Gecko/20100101 Firefox/119.0",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:109.0) Gecko/20100101 Firefox/118.0",
+]
+
+def _get_random_headers():
+    return {
+        "User-Agent": random.choice(USER_AGENTS),
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.5",
+        "Accept-Encoding": "gzip, deflate, br",
+        "Connection": "keep-alive",
+        "Upgrade-Insecure-Requests": "1",
+        "Sec-Fetch-Dest": "document",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Site": "none",
+        "Cache-Control": "no-cache",
+    }
+
+def _get_session_with_retries():
+    session = requests.Session()
+    retries = Retry(
+        total=3,
+        backoff_factor=1,
+        status_forcelist=[500, 502, 503, 504, 429],
+        allowed_methods=["GET"]
+    )
+    adapter = HTTPAdapter(max_retries=retries)
+    session.mount("http://", adapter)
+    session.mount("https://", adapter)
+    return session
 
 def _port_scan(host):
     open_ports = []
@@ -244,8 +286,140 @@ def _port_scan(host):
             if r: open_ports.append(r)
     return sorted(open_ports)
 
+def _find_url_params(url):
+    parsed = urlparse(url)
+    params = parse_qs(parsed.query)
+    if params:
+        print(f"{G}  [+] URL Parameters Found:{D}")
+        for k, v in params.items():
+            print(f"{Y}     -> {k} = {v[0]}{D}")
+
+def _find_forms(url, session):
+    try:
+        r = session.get(url, headers=_get_random_headers(), timeout=20, verify=False)
+        r.raise_for_status()
+        soup = BeautifulSoup(r.text, "html.parser")
+        forms = soup.find_all("form")
+        if forms:
+            print(f"{G}  [+] Forms Detected: {len(forms)}{D}")
+        for form in forms:
+            action = form.get("action")
+            method = form.get("method", "GET").upper()
+            action_url = urljoin(url, action) if action else url
+            print(f"{C}  --- FORM TARGET ---{D}")
+            print(f"{Y}  Action : {action_url}")
+            print(f"  Method : {method}{D}")
+            for inp in form.find_all("input"):
+                name = inp.get("name")
+                typ  = inp.get("type")
+                if name:
+                    print(f"{G}  Input  -> {name} ({typ}){D}")
+    except requests.exceptions.SSLError:
+        print(f"{R}  [!] SSL Error{D}")
+    except requests.exceptions.ConnectionError as e:
+        print(f"{R}  [!] Connection failed: {e}{D}")
+    except requests.exceptions.Timeout:
+        print(f"{R}  [!] Request timeout{D}")
+    except requests.exceptions.HTTPError as e:
+        print(f"{R}  [!] HTTP {e.response.status_code} - Blocked{D}")
+    except Exception as e:
+        print(f"{R}  [!] Form parsing failed: {e}{D}")
+
+def _crawl(url, depth, session, visited, stop):
+    if depth == 0 or url in visited or stop.is_set():
+        return
+    visited.add(url)
+
+    print(f"\n{C}{B}[ SCANNING ] {url}{D}")
+    _find_url_params(url)
+    _find_forms(url, session)
+
+    time.sleep(random.uniform(1.0, 2.5))
+
+    try:
+        r = session.get(url, headers=_get_random_headers(), timeout=20, verify=False)
+        r.raise_for_status()
+        soup = BeautifulSoup(r.text, "html.parser")
+        for link in soup.find_all("a", href=True):
+            new_url = urljoin(url, link["href"])
+            if urlparse(new_url).netloc == urlparse(url).netloc:
+                _crawl(new_url, depth - 1, session, visited, stop)
+    except requests.exceptions.ConnectionError as e:
+        print(f"{R}  [!] Crawl blocked: {e}{D}")
+    except requests.exceptions.Timeout:
+        print(f"{R}  [!] Crawl timeout{D}")
+    except requests.exceptions.HTTPError as e:
+        print(f"{R}  [!] HTTP {e.response.status_code} - Access denied{D}")
+    except Exception as e:
+        print(f"{R}  [!] Crawl error: {e}{D}")
+
+def _deep_scan_single(base):
+    print(f"\n{BG}╔══ SCANNING TARGET: {base} ══╗{D}")
+
+    host = base.split("://", 1)[1].split("/")[0].split(":")[0]
+    ip_addr = None
+    try:
+        ip_addr = socket.gethostbyname(host)
+        print(f"{G}[✓]{D} Real IP     : {C}{ip_addr}{D}")
+    except Exception as e:
+        print(f"{R}[!]{D} Could not resolve IP: {e}")
+
+    session = _get_session_with_retries()
+    try:
+        r = session.get(base, headers=_get_random_headers(), timeout=15, verify=False)
+        print(f"{G}[✓]{D} Status      : {r.status_code}")
+        print(f"{G}[✓]{D} Server      : {r.headers.get('Server', '?')}")
+        print(f"{G}[✓]{D} Powered-By  : {r.headers.get('X-Powered-By', 'not disclosed')}")
+
+        html_text = r.text.lower()
+        if "index of /" in html_text or "directory listing for" in html_text:
+            print(f"  {Y}[VULN]{D} Open Directory Listing Detected (Root)")
+        else:
+            print(f"  {G}[OK]{D} No obvious open directory at root")
+
+        print(f"\n{BG}[*] Security Headers:{D}")
+        for h in SEC_HEADERS:
+            if h in r.headers:
+                print(f"  {G}[OK]{D}      {h}")
+            else:
+                print(f"  {Y}[MISSING]{D} {h}")
+
+        print(f"\n{BG}[*] Exposed Files & Open Dirs:{D}")
+        any_exposed = False
+        for p in EXPOSED_FILES:
+            x_url = f"{base}/{p}"
+            try:
+                x = session.get(x_url, headers=_get_random_headers(),
+                                timeout=8, verify=False)
+                if x.status_code == 200:
+                    print(f"  {Y}[FOUND]{D} {x_url} ({len(x.content)} bytes)")
+                    any_exposed = True
+                    if "index of /" in x.text.lower():
+                        print(f"    {Y}-> Open Directory!{D}")
+            except Exception:
+                pass
+        if not any_exposed:
+            print(f"  {G}[clean]{D} no obvious exposed files")
+
+        if ip_addr:
+            print(f"\n{BG}[*] Port Scan ({ip_addr}):{D}")
+            ports = _port_scan(ip_addr)
+            if ports:
+                for p in ports:
+                    print(f"  {Y}[OPEN]{D} {p}")
+            else:
+                print(f"  {G}[none]{D} of common ports reachable")
+
+        print(f"\n{BG}[*] Deep Crawl (params + forms):{D}")
+        _crawl(base, depth=2, session=session, visited=set(), stop=threading.Event())
+
+    except Exception as e:
+        print(f"{R}[!]{D} Failed to connect to target: {e}")
+    finally:
+        session.close()
+
 def tool_vuln_scanner():
-    _header("VULNERABILITY SCANNER")
+    _header("VULNERABILITY SCANNER  •  v3.4")
     target_in = ask("Target URL or File (.txt): ")
     if not target_in: return
 
@@ -269,74 +443,16 @@ def tool_vuln_scanner():
         if not url.startswith(("http://", "https://")):
             url = "https://" + url
         base = url.rstrip("/")
-        
-        print(f"\n{BG}╔══ SCANNING TARGET: {base} ══╗{D}")
-        
-        # 1. Resolve Real IP
-        host = base.split("://", 1)[1].split("/")[0].split(":")[0]
-        ip_addr = None
         try:
-            ip_addr = socket.gethostbyname(host)
-            print(f"{G}[✓]{D} Real IP     : {C}{ip_addr}{D}")
-        except Exception as e:
-            print(f"{R}[!]{D} Could not resolve IP: {e}")
-
-        # 2. HTTP Status & Info
-        try:
-            r = requests.get(base, timeout=10, verify=False)
-            print(f"{G}[✓]{D} Status      : {r.status_code}")
-            print(f"{G}[✓]{D} Server      : {r.headers.get('Server', '?')}")
-            print(f"{G}[✓]{D} Powered-By  : {r.headers.get('X-Powered-By', 'not disclosed')}")
-            
-            # Open Directory Check (Root)
-            html_text = r.text.lower()
-            if "index of /" in html_text or "directory listing for" in html_text:
-                print(f"  {Y}[VULN]{D} Open Directory Listing Detected (Root)")
-            else:
-                print(f"  {G}[OK]{D} No obvious open directory at root")
-
-            # 3. Security Headers
-            print(f"\n{BG}[*] Security Headers:{D}")
-            for h in SEC_HEADERS:
-                if h in r.headers:
-                    print(f"  {G}[OK]{D}      {h}")
-                else:
-                    print(f"  {Y}[MISSING]{D} {h}")
-
-            # 4. Exposed Files & Open Dirs
-            print(f"\n{BG}[*] Exposed Files & Open Dirs:{D}")
-            any_exposed = False
-            for p in EXPOSED_FILES:
-                x_url = f"{base}/{p}"
-                try:
-                    x = requests.get(x_url, timeout=6, verify=False)
-                    if x.status_code == 200:
-                        print(f"  {Y}[FOUND]{D} {x_url} ({len(x.content)} bytes)")
-                        any_exposed = True
-                        if "index of /" in x.text.lower():
-                            print(f"    {Y}-> Open Directory!{D}")
-                except Exception: pass
-            if not any_exposed:
-                print(f"  {G}[clean]{D} no obvious exposed files")
-
-            # 5. Port Scan
-            if ip_addr:
-                print(f"\n{BG}[*] Port Scan ({ip_addr}):{D}")
-                ports = _port_scan(ip_addr)
-                if ports:
-                    for p in ports:
-                        print(f"  {Y}[OPEN]{D} {p}")
-                else:
-                    print(f"  {G}[none]{D} of common ports reachable")
-
-        except Exception as e:
-            print(f"{R}[!]{D} Failed to connect to target: {e}")
+            _deep_scan_single(base)
+        except KeyboardInterrupt:
+            print(f"\n{Y}[!]{D} Interrupted."); break
 
     print(f"\n{C}[i]{D} Informational only. Manually verify before concluding.")
     _pause()
 
 # ============================================================
-#   DEFACE PAGE MAKER (5 Templates)
+#   DEFACE PAGE MAKER (6 Templates)
 # ============================================================
 TPL_NEON_GREEN = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
@@ -1040,13 +1156,13 @@ def tool_toolkit():
             print(f"  {G}[{key:>2}]{D}  {name}")
         print(f"\n  {R}[0]{D}  Back to main menu\n")
         ch = ask("Select tool: ")
-        
+
         if ch == "0" or not ch:
             return
         for key, name, fn in TOOL_MENU:
             if ch == key:
                 fn()
-                return 
+                return
         print(f"{R}Invalid choice.{D}"); time.sleep(0.6)
 
 # ============================================================
@@ -1059,7 +1175,7 @@ def menu():
         print(f"{BG}{B}  M A I N   M E N U  {D}")
         print(f"{BG}{'─' * w}{D}")
         print(f"{G}[1]{D} Admin Panel Finder  {BG}(200 OK only • fast){D}")
-        print(f"{G}[2]{D} Vulnerability Scanner {BG}(URL/File + IP Scan){D}")
+        print(f"{G}[2]{D} Vulnerability Scanner {BG}(URL/File + Crawl + Forms){D}")
         print(f"{G}[3]{D} Deface Page Maker")
         print(f"{G}[4]{D} Hacking Toolkit      {BG}(19 tools){D}")
         print(f"{R}[0]{D} Exit")
