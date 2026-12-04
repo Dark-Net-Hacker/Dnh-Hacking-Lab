@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ============================================================
-#   DNH HACKING LAB  •  Termux Matrix Edition  •  v3.4
+#   DNH HACKING LAB  •  Termux Matrix Edition  •  v3.5
 #   Green Matrix Theme  •  Non-Root  •  Single File
 #   For your own labs / scoped targets only.
 # ============================================================
@@ -72,7 +72,7 @@ def banner():
     for line in BANNER.strip("\n").split("\n"):
         print(BG + B + line.center(w))
     print((BG + B + "H A C K I N G   L A B").center(w))
-    print((G + "Matrix Edition  •  Non-Root  •  v3.4").center(w))
+    print((G + "Matrix Edition  •  Non-Root  •  v3.5").center(w))
     print((G + "Real Hacking Lab  •  by DNH").center(w))
     print(BG + "═" * w)
 
@@ -164,7 +164,7 @@ def tool_admin_finder():
     session.mount("http://", adapter)
     session.mount("https://", adapter)
     session.headers.update({
-        "User-Agent": "Mozilla/5.0 (DNH-Matrix-Scanner/3.4)",
+        "User-Agent": "Mozilla/5.0 (DNH-Matrix-Scanner/3.5)",
         "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
     })
 
@@ -222,7 +222,7 @@ def tool_admin_finder():
     _pause()
 
 # ============================================================
-#   VULNERABILITY SCANNER  •  UPGRADED  •  v3.4
+#   VULNERABILITY SCANNER  •  UPGRADED  •  v3.5  •  PARALLEL
 # ============================================================
 SEC_HEADERS = [
     "Strict-Transport-Security", "Content-Security-Policy",
@@ -266,7 +266,8 @@ def _get_session_with_retries():
         status_forcelist=[500, 502, 503, 504, 429],
         allowed_methods=["GET"]
     )
-    adapter = HTTPAdapter(max_retries=retries)
+    adapter = HTTPAdapter(max_retries=retries,
+                          pool_connections=50, pool_maxsize=50)
     session.mount("http://", adapter)
     session.mount("https://", adapter)
     return session
@@ -281,7 +282,7 @@ def _port_scan(host):
         except Exception: pass
         finally: s.close()
         return None
-    with concurrent.futures.ThreadPoolExecutor(max_workers=11) as ex:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(COMMON_PORTS)) as ex:
         for r in ex.map(_one, COMMON_PORTS):
             if r: open_ports.append(r)
     return sorted(open_ports)
@@ -325,7 +326,7 @@ def _find_forms(url, session):
     except Exception as e:
         print(f"{R}  [!] Form parsing failed: {e}{D}")
 
-def _crawl(url, depth, session, visited, stop):
+def _crawl(url, depth, session, visited, stop, ex):
     if depth == 0 or url in visited or stop.is_set():
         return
     visited.add(url)
@@ -334,16 +335,23 @@ def _crawl(url, depth, session, visited, stop):
     _find_url_params(url)
     _find_forms(url, session)
 
-    time.sleep(random.uniform(1.0, 2.5))
+    time.sleep(random.uniform(0.3, 0.8))
 
     try:
         r = session.get(url, headers=_get_random_headers(), timeout=20, verify=False)
         r.raise_for_status()
         soup = BeautifulSoup(r.text, "html.parser")
+        subs = []
         for link in soup.find_all("a", href=True):
             new_url = urljoin(url, link["href"])
             if urlparse(new_url).netloc == urlparse(url).netloc:
-                _crawl(new_url, depth - 1, session, visited, stop)
+                subs.append(new_url)
+        # parallel crawl — fast
+        futs = [ex.submit(_crawl, u, depth - 1, session, visited, stop, ex)
+                for u in subs]
+        for f in futs:
+            try: f.result(timeout=60)
+            except Exception: pass
     except requests.exceptions.ConnectionError as e:
         print(f"{R}  [!] Crawl blocked: {e}{D}")
     except requests.exceptions.Timeout:
@@ -384,21 +392,27 @@ def _deep_scan_single(base):
             else:
                 print(f"  {Y}[MISSING]{D} {h}")
 
-        print(f"\n{BG}[*] Exposed Files & Open Dirs:{D}")
-        any_exposed = False
-        for p in EXPOSED_FILES:
+        print(f"\n{BG}[*] Exposed Files & Open Dirs (parallel):{D}")
+        any_exposed = {"v": False}
+        lock = threading.Lock()
+
+        def _check_file(p):
             x_url = f"{base}/{p}"
             try:
                 x = session.get(x_url, headers=_get_random_headers(),
                                 timeout=8, verify=False)
                 if x.status_code == 200:
-                    print(f"  {Y}[FOUND]{D} {x_url} ({len(x.content)} bytes)")
-                    any_exposed = True
-                    if "index of /" in x.text.lower():
-                        print(f"    {Y}-> Open Directory!{D}")
+                    with lock:
+                        print(f"  {Y}[FOUND]{D} {x_url} ({len(x.content)} bytes)")
+                        any_exposed["v"] = True
+                        if "index of /" in x.text.lower():
+                            print(f"    {Y}-> Open Directory!{D}")
             except Exception:
                 pass
-        if not any_exposed:
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=len(EXPOSED_FILES)) as ex:
+            list(ex.map(_check_file, EXPOSED_FILES))
+        if not any_exposed["v"]:
             print(f"  {G}[clean]{D} no obvious exposed files")
 
         if ip_addr:
@@ -410,8 +424,10 @@ def _deep_scan_single(base):
             else:
                 print(f"  {G}[none]{D} of common ports reachable")
 
-        print(f"\n{BG}[*] Deep Crawl (params + forms):{D}")
-        _crawl(base, depth=2, session=session, visited=set(), stop=threading.Event())
+        print(f"\n{BG}[*] Deep Crawl (params + forms — parallel):{D}")
+        with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
+            _crawl(base, depth=2, session=session, visited=set(),
+                   stop=threading.Event(), ex=ex)
 
     except Exception as e:
         print(f"{R}[!]{D} Failed to connect to target: {e}")
@@ -419,7 +435,7 @@ def _deep_scan_single(base):
         session.close()
 
 def tool_vuln_scanner():
-    _header("VULNERABILITY SCANNER  •  v3.4")
+    _header("VULNERABILITY SCANNER  •  v3.5")
     target_in = ask("Target URL or File (.txt): ")
     if not target_in: return
 
@@ -448,7 +464,6 @@ def tool_vuln_scanner():
         except KeyboardInterrupt:
             print(f"\n{Y}[!]{D} Interrupted."); break
 
-    print(f"\n{C}[i]{D} Informational only. Manually verify before concluding.")
     _pause()
 
 # ============================================================
@@ -1122,28 +1137,437 @@ def tool_proot():
     elif ch == "7": _run(ask("Command: "))
 
 # ============================================================
+#   NEW TOOLS (v3.5) — Termux / Mobile / Non-Root
+# ============================================================
+def tool_waybackurls():
+    _header("WAYBACKURLS • ARCHIVED URLs")
+    if not _has_cmd("waybackurls"):
+        if not _install_go_tool("waybackurls",
+                "github.com/tomnomnom/waybackurls@latest"):
+            return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}echo site.com | waybackurls{D}          {Y}basic{D}")
+    print(f"  {C}echo site.com | waybackurls > urls.txt{D} {Y}save{D}\n")
+    print(f"  {G}[1]{D} Basic")
+    print(f"  {G}[2]{D} Save to file")
+    print(f"  {G}[3]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"echo {ask('Domain: ')} | waybackurls")
+    elif ch == "2": _run(f"echo {ask('Domain: ')} | waybackurls > {ask('Output: ')}")
+    elif ch == "3": _run(ask("Command: "))
+
+def tool_gau():
+    _header("GAU • GETALLURLS")
+    if not _has_cmd("gau"):
+        if not _install_go_tool("gau",
+                "github.com/lc/gau/v2/cmd/gau@latest"):
+            return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}gau site.com{D}                       {Y}basic{D}")
+    print(f"  {C}gau --subs site.com{D}                {Y}include subs{D}\n")
+    print(f"  {G}[1]{D} Basic")
+    print(f"  {G}[2]{D} Include subdomains")
+    print(f"  {G}[3]{D} Save to file")
+    print(f"  {G}[4]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"gau {ask('Domain: ')}")
+    elif ch == "2": _run(f"gau --subs {ask('Domain: ')}")
+    elif ch == "3": _run(f"gau {ask('Domain: ')} > {ask('Output: ')}")
+    elif ch == "4": _run(ask("Command: "))
+
+def tool_dalfox():
+    _header("DALFOX • XSS SCANNER (FAST)")
+    if not _has_cmd("dalfox"):
+        if not _install_go_tool("dalfox",
+                "github.com/hahwul/dalfox/v2@latest"):
+            return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}dalfox url http://t.com/?q=1{D}       {Y}scan URL{D}")
+    print(f"  {C}dalfox pipe < urls.txt{D}             {Y}bulk scan{D}\n")
+    print(f"  {G}[1]{D} Scan single URL")
+    print(f"  {G}[2]{D} Bulk from file")
+    print(f"  {G}[3]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"dalfox url {ask('URL: ')}")
+    elif ch == "2": _run(f"dalfox pipe < {ask('URLs file: ')}")
+    elif ch == "3": _run(ask("Command: "))
+
+def tool_arjun():
+    _header("ARJUN • HTTP PARAMETER DISCOVERY")
+    if not _ensure_install("Arjun", "arjun", "pip install arjun"): return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}arjun -u http://t.com/page.php{D}     {Y}GET params{D}")
+    print(f"  {C}arjun -u URL -m POST{D}               {Y}POST params{D}\n")
+    print(f"  {G}[1]{D} GET params")
+    print(f"  {G}[2]{D} POST params")
+    print(f"  {G}[3]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"arjun -u {ask('URL: ')}")
+    elif ch == "2": _run(f"arjun -u {ask('URL: ')} -m POST")
+    elif ch == "3": _run(ask("Command: "))
+
+def tool_paramspider():
+    _header("PARAMSPIDER • PASSIVE PARAM RECON")
+    if not _has_cmd("paramspider"):
+        if not _ensure_install("ParamSpider", "paramspider",
+                "pip install paramspider"):
+            return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}paramspider -d site.com{D}            {Y}basic{D}")
+    print(f"  {C}paramspider -d site.com --exclude woff,css{D} {Y}filter{D}\n")
+    print(f"  {G}[1]{D} Basic")
+    print(f"  {G}[2]{D} Exclude static files")
+    print(f"  {G}[3]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"paramspider -d {ask('Domain: ')}")
+    elif ch == "2": _run(f"paramspider -d {ask('Domain: ')} --exclude woff,css,js,png,jpg")
+    elif ch == "3": _run(ask("Command: "))
+
+def tool_assetfinder():
+    _header("ASSETFINDER • SUBDOMAIN/RELATED DOMAINS")
+    if not _has_cmd("assetfinder"):
+        if not _install_go_tool("assetfinder",
+                "github.com/tomnomnom/assetfinder@latest"):
+            return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}assetfinder site.com{D}                 {Y}basic{D}")
+    print(f"  {C}assetfinder --subs-only site.com{D}     {Y}subs only{D}\n")
+    print(f"  {G}[1]{D} Basic")
+    print(f"  {G}[2]{D} Subs only")
+    print(f"  {G}[3]{D} Save to file")
+    print(f"  {G}[4]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"assetfinder {ask('Domain: ')}")
+    elif ch == "2": _run(f"assetfinder --subs-only {ask('Domain: ')}")
+    elif ch == "3": _run(f"assetfinder {ask('Domain: ')} > {ask('Output: ')}")
+    elif ch == "4": _run(ask("Command: "))
+
+def tool_amass():
+    _header("AMASS • ATTACK SURFACE MAPPING")
+    print(f"{Y}[!]{D} Amass is large (~200MB Go binary).")
+    if not _has_cmd("amass"):
+        if not _install_go_tool("amass",
+                "github.com/owasp-amass/amass/v4/...@master"):
+            return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}amass enum -d site.com{D}              {Y}basic enum{D}")
+    print(f"  {C}amass enum -passive -d site.com{D}     {Y}passive only{D}\n")
+    print(f"  {G}[1]{D} Basic enum")
+    print(f"  {G}[2]{D} Passive only")
+    print(f"  {G}[3]{D} Save to file")
+    print(f"  {G}[4]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"amass enum -d {ask('Domain: ')}")
+    elif ch == "2": _run(f"amass enum -passive -d {ask('Domain: ')}")
+    elif ch == "3":
+        _run(f"amass enum -d {ask('Domain: ')} -o {ask('Output: ')}")
+    elif ch == "4": _run(ask("Command: "))
+
+def tool_corsy():
+    _header("CORSY • CORS MISCONFIG SCANNER")
+    if not _has_cmd("corsy"):
+        print(f"{Y}[!]{D} CORSY not installed.")
+        if ask("Install now? (y/n): ").lower() != "y":
+            return
+        _run("pkg install -y git python && "
+             "git clone https://github.com/s0md3v/Corsy.git $HOME/Corsy && "
+             "cd $HOME/Corsy && pip install -r requirements.txt")
+        return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}corsy -u http://t.com/page{D}          {Y}single URL{D}")
+    print(f"  {C}corsy -i urls.txt{D}                  {Y}bulk{D}\n")
+    print(f"  {G}[1]{D} Single URL")
+    print(f"  {G}[2]{D} Bulk from file")
+    print(f"  {G}[3]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"python3 $HOME/Corsy/corsy.py -u {ask('URL: ')}")
+    elif ch == "2": _run(f"python3 $HOME/Corsy/corsy.py -i {ask('URLs file: ')}")
+    elif ch == "3": _run(ask("Command: "))
+
+def tool_masscan():
+    _header("MASSCAN • FAST PORT SCANNER")
+    if not _ensure_install("Masscan", "masscan", "pkg install -y masscan"): return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}masscan 1.2.3.4 -p1-1000 --rate=1000{D}  {Y}scan{D}")
+    print(f"  {C}masscan 1.2.3.4 -p80,443,22{D}           {Y}pick ports{D}\n")
+    print(f"  {G}[1]{D} Fast port sweep")
+    print(f"  {G}[2]{D} Specific ports")
+    print(f"  {G}[3]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1":
+        _run(f"masscan {ask('IP: ')} -p1-1000 --rate={ask('rate [1000]: ') or 1000}")
+    elif ch == "2":
+        _run(f"masscan {ask('IP: ')} -p{ask('Ports: ')}")
+    elif ch == "3": _run(ask("Command: "))
+
+def tool_jaeles():
+    _header("JAELES • WEB VULN SCANNER")
+    if not _has_cmd("jaeles"):
+        if not _install_go_tool("jaeles",
+                "github.com/jaeles-project/jaeles@latest"):
+            return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}jaeles scan -u http://t.com{D}         {Y}basic{D}")
+    print(f"  {C}jaeles scan -s \"common\" -u URL{D}      {Y}common sigs{D}\n")
+    print(f"  {G}[1]{D} Basic scan")
+    print(f"  {G}[2]{D} Common signatures")
+    print(f"  {G}[3]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"jaeles scan -u {ask('URL: ')}")
+    elif ch == "2": _run(f"jaeles scan -s \"common\" -u {ask('URL: ')}")
+    elif ch == "3": _run(ask("Command: "))
+
+def tool_hakrawler():
+    _header("HAKRAWLER • FAST WEB CRAWLER")
+    if not _has_cmd("hakrawler"):
+        if not _install_go_tool("hakrawler",
+                "github.com/hakluke/hakrawler@latest"):
+            return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}echo http://t.com | hakrawler{D}       {Y}basic{D}")
+    print(f"  {C}echo URL | hakrawler -d 3{D}           {Y}depth 3{D}\n")
+    print(f"  {G}[1]{D} Basic")
+    print(f"  {G}[2]{D} Depth 3")
+    print(f"  {G}[3]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"echo {ask('URL: ')} | hakrawler")
+    elif ch == "2": _run(f"echo {ask('URL: ')} | hakrawler -d 3")
+    elif ch == "3": _run(ask("Command: "))
+
+def tool_gospider():
+    _header("GOSPIDER • WEB SPIDER")
+    if not _has_cmd("gospider"):
+        if not _install_go_tool("gospider",
+                "github.com/jaeles-project/gospider@latest"):
+            return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}gospider -s http://t.com{D}           {Y}basic{D}")
+    print(f"  {C}gospider -s URL -d 3{D}               {Y}depth 3{D}\n")
+    print(f"  {G}[1]{D} Basic")
+    print(f"  {G}[2]{D} Depth 3")
+    print(f"  {G}[3]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"gospider -s {ask('URL: ')}")
+    elif ch == "2": _run(f"gospider -s {ask('URL: ')} -d 3")
+    elif ch == "3": _run(ask("Command: "))
+
+def tool_dirb():
+    _header("DIRB • WEB CONTENT SCANNER")
+    if not _ensure_install("DIRB", "dirb", "pkg install -y dirb"): return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}dirb http://t.com{D}                  {Y}basic{D}")
+    print(f"  {C}dirb http://t.com -X .php{D}          {Y}with ext{D}\n")
+    print(f"  {G}[1]{D} Basic")
+    print(f"  {G}[2]{D} With .php")
+    print(f"  {G}[3]{D} Custom wordlist")
+    print(f"  {G}[4]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"dirb {ask('URL: ')}")
+    elif ch == "2": _run(f"dirb {ask('URL: ')} -X .php")
+    elif ch == "3": _run(f"dirb {ask('URL: ')} {ask('Wordlist: ')}")
+    elif ch == "4": _run(ask("Command: "))
+
+def tool_waybackpack():
+    _header("WAYBACKPACK • WAYBACK MACHINE ARCHIVE")
+    if not _ensure_install("Waybackpack", "waybackpack",
+                           "pip install waybackpack"): return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}waybackpack site.com -d out{D}       {Y}download all{D}")
+    print(f"  {C}waybackpack site.com --list{D}       {Y}list URLs{D}\n")
+    print(f"  {G}[1]{D} Download all")
+    print(f"  {G}[2]{D} List URLs")
+    print(f"  {G}[3]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"waybackpack {ask('Domain: ')} -d {ask('Out dir: ')}")
+    elif ch == "2": _run(f"waybackpack {ask('Domain: ')} --list")
+    elif ch == "3": _run(ask("Command: "))
+
+def tool_katana():
+    _header("KATANA • NEXT-GEN CRAWLER")
+    if not _has_cmd("katana"):
+        if not _install_go_tool("katana",
+                "github.com/projectdiscovery/katana/cmd/katana@latest"):
+            return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}katana -u http://t.com{D}             {Y}basic{D}")
+    print(f"  {C}katana -u URL -d 3{D}                 {Y}depth 3{D}")
+    print(f"  {C}katana -list urls.txt{D}              {Y}bulk{D}\n")
+    print(f"  {G}[1]{D} Basic crawl")
+    print(f"  {G}[2]{D} Depth 3")
+    print(f"  {G}[3]{D} Bulk list")
+    print(f"  {G}[4]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"katana -u {ask('URL: ')}")
+    elif ch == "2": _run(f"katana -u {ask('URL: ')} -d 3")
+    elif ch == "3": _run(f"katana -list {ask('URLs file: ')}")
+    elif ch == "4": _run(ask("Command: "))
+
+def tool_naabu():
+    _header("NAABU • FAST PORT SCANNER")
+    if not _has_cmd("naabu"):
+        if not _install_go_tool("naabu",
+                "github.com/projectdiscovery/naabu/v2/cmd/naabu@latest"):
+            return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}naabu -host t.com{D}                  {Y}basic{D}")
+    print(f"  {C}naabu -host t.com -p -{D}             {Y}all ports{D}\n")
+    print(f"  {G}[1]{D} Basic port scan")
+    print(f"  {G}[2]{D} All ports")
+    print(f"  {G}[3]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"naabu -host {ask('Host: ')}")
+    elif ch == "2": _run(f"naabu -host {ask('Host: ')} -p -")
+    elif ch == "3": _run(ask("Command: "))
+
+def tool_tplmap():
+    _header("TPLMAP • TEMPLATE INJECTION SCANNER")
+    if not _ensure_install("Tplmap", "tplmap",
+                           "git clone https://github.com/epinna/tplmap.git $HOME/tplmap"): return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}tplmap -u \"http://t.com/?name=x\"{D}   {Y}scan URL{D}\n")
+    print(f"  {G}[1]{D} Scan URL")
+    print(f"  {G}[2]{D} OS shell via SSTI")
+    print(f"  {G}[3]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"python3 $HOME/tplmap/tplmap.py -u '{ask('URL: ')}'")
+    elif ch == "2": _run(f"python3 $HOME/tplmap/tplmap.py -u '{ask('URL: ')}' --os-shell")
+    elif ch == "3": _run(ask("Command: "))
+
+def tool_ghauri():
+    _header("GHAURI • SQLI SCANNER (SQLMAP ALTERNATIVE)")
+    if not _ensure_install("Ghauri", "ghauri", "pip install ghauri"): return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}ghauri -u \"http://t.com/?id=1\"{D}      {Y}basic{D}")
+    print(f"  {C}ghauri -u URL --dbs{D}                {Y}list DBs{D}\n")
+    print(f"  {G}[1]{D} Basic scan")
+    print(f"  {G}[2]{D} List databases")
+    print(f"  {G}[3]{D} Dump all")
+    print(f"  {G}[4]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f'ghauri -u "{ask("URL: ")}" --batch')
+    elif ch == "2": _run(f'ghauri -u "{ask("URL: ")}" --dbs --batch')
+    elif ch == "3": _run(f'ghauri -u "{ask("URL: ")}" --dump-all --batch')
+    elif ch == "4": _run(ask("Command: "))
+
+def tool_cmseek():
+    _header("CMSEEK • CMS DETECTION & EXPLOIT")
+    if not _has_cmd("cmseek"):
+        if not _ensure_install("CMSeeK", "cmseek",
+                "git clone https://github.com/Tuhinshubhra/CMSeeK.git $HOME/CMSeeK && "
+                "cd $HOME/CMSeeK && pip install -r requirements.txt"): return
+        return
+    print(f"{BG}Examples:{D}")
+    print(f"  {C}cmseek -u http://t.com{D}             {Y}detect CMS{D}\n")
+    print(f"  {G}[1]{D} Detect CMS")
+    print(f"  {G}[2]{D} Deep scan")
+    print(f"  {G}[3]{D} Custom")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    if ch == "1": _run(f"python3 $HOME/CMSeeK/cmseek.py -u {ask('URL: ')}")
+    elif ch == "2": _run(f"python3 $HOME/CMSeeK/cmseek.py -u {ask('URL: ')} --batch")
+    elif ch == "3": _run(ask("Command: "))
+
+def tool_sqlmap_bypass():
+    _header("SQLMAP WAF BYPASS HELPER")
+    if not _ensure_install("SQLMap", "sqlmap", "pip install sqlmap"): return
+    print(f"{Y}[i]{D} Common tamper chain: space2comment,between,randomcase\n")
+    print(f"  {G}[1]{D} Standard tamper bypass")
+    print(f"  {G}[2]{D} Cloudflare bypass")
+    print(f"  {G}[3]{D} Custom tamper")
+    print(f"  {R}[0]{D} Back\n")
+    ch = ask("Select: ")
+    if ch == "0" or not ch: return
+    u = None
+    if ch == "1":
+        u = ask("URL: ")
+        _run(f'sqlmap -u "{u}" --tamper=space2comment,between,randomcase --batch --random-agent')
+    elif ch == "2":
+        u = ask("URL: ")
+        _run(f'sqlmap -u "{u}" --tamper=space2comment,charencode --batch --random-agent --delay=1')
+    elif ch == "3":
+        u = ask("URL: "); t = ask("Tamper chain: ")
+        _run(f'sqlmap -u "{u}" --tamper={t} --batch')
+
+# ============================================================
 #   TOOLKIT MENU
 # ============================================================
 TOOL_MENU = [
-    ("1",  "SQLMap",       tool_sqlmap),
-    ("2",  "Nmap",         tool_nmap),
-    ("3",  "WPScan",       tool_wpscan),
-    ("4",  "Hydra",        tool_hydra),
-    ("5",  "Metasploit",   tool_metasploit),
-    ("6",  "Dirsearch",    tool_dirsearch),
-    ("7",  "Subfinder",    tool_subfinder),
-    ("8",  "Gobuster",     tool_gobuster),
-    ("9",  "Nikto",        tool_nikto),
-    ("10", "WhatWeb",      tool_whatweb),
-    ("11", "Nuclei",       tool_nuclei),
-    ("12", "ffuf",         tool_ffuf),
-    ("13", "Wfuzz",        tool_wfuzz),
-    ("14", "XSStrike",     tool_xsstrike),
-    ("15", "Commix",       tool_commix),
-    ("16", "theHarvester", tool_theharvester),
-    ("17", "WAFW00F",      tool_wafw00f),
-    ("18", "httpx",        tool_httpx),
-    ("19", "Proot Linux",  tool_proot),
+    ("1",  "SQLMap",             tool_sqlmap),
+    ("2",  "Nmap",               tool_nmap),
+    ("3",  "WPScan",             tool_wpscan),
+    ("4",  "Hydra",              tool_hydra),
+    ("5",  "Metasploit",         tool_metasploit),
+    ("6",  "Dirsearch",          tool_dirsearch),
+    ("7",  "Subfinder",          tool_subfinder),
+    ("8",  "Gobuster",           tool_gobuster),
+    ("9",  "Nikto",              tool_nikto),
+    ("10", "WhatWeb",            tool_whatweb),
+    ("11", "Nuclei",             tool_nuclei),
+    ("12", "ffuf",               tool_ffuf),
+    ("13", "Wfuzz",              tool_wfuzz),
+    ("14", "XSStrike",           tool_xsstrike),
+    ("15", "Commix",             tool_commix),
+    ("16", "theHarvester",       tool_theharvester),
+    ("17", "WAFW00F",            tool_wafw00f),
+    ("18", "httpx",              tool_httpx),
+    ("19", "Proot Linux",        tool_proot),
+    ("20", "Waybackurls",        tool_waybackurls),
+    ("21", "Gau",                tool_gau),
+    ("22", "Dalfox",             tool_dalfox),
+    ("23", "Arjun",              tool_arjun),
+    ("24", "ParamSpider",        tool_paramspider),
+    ("25", "Assetfinder",        tool_assetfinder),
+    ("26", "Amass",              tool_amass),
+    ("27", "Corsy",              tool_corsy),
+    ("28", "Masscan",            tool_masscan),
+    ("29", "Jaeles",             tool_jaeles),
+    ("30", "Hakrawler",          tool_hakrawler),
+    ("31", "Gospider",           tool_gospider),
+    ("32", "DIRB",               tool_dirb),
+    ("33", "Waybackpack",        tool_waybackpack),
+    ("34", "Katana",             tool_katana),
+    ("35", "Naabu",              tool_naabu),
+    ("36", "Tplmap",             tool_tplmap),
+    ("37", "Ghauri",             tool_ghauri),
+    ("38", "CMSeeK",             tool_cmseek),
+    ("39", "SQLMap WAF Bypass",  tool_sqlmap_bypass),
 ]
 
 def tool_toolkit():
@@ -1177,7 +1601,7 @@ def menu():
         print(f"{G}[1]{D} Admin Panel Finder  {BG}(200 OK only • fast){D}")
         print(f"{G}[2]{D} Vulnerability Scanner {BG}(URL/File + Crawl + Forms){D}")
         print(f"{G}[3]{D} Deface Page Maker")
-        print(f"{G}[4]{D} Hacking Toolkit      {BG}(19 tools){D}")
+        print(f"{G}[4]{D} Hacking Toolkit      {BG}(39 tools){D}")
         print(f"{R}[0]{D} Exit")
         print(f"{BG}{'─' * w}{D}\n")
         ch = ask("Select option: ")
