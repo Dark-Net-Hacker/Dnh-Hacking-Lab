@@ -121,14 +121,3 @@ Dark Net Hacker (DNH)
 ---
 
 Stay Sharp. Hack Ethically. 🟢
-
-```
-
-### How to add this to GitHub:
-1. Go to your GitHub repository.
-2. Click on **"Add file"** -> **"Create new file"**.
-3. Name the file **`README.md`**.
-4. Paste the entire code block above into the editor.
-5. Click **"Commit changes"**. 
-
-Your repository is now fully documented and ready to share!
