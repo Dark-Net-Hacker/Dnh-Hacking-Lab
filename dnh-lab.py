@@ -2073,9 +2073,30 @@ def menu():
             continue
         else:
             print(f"{R}Invalid choice.{D}"); time.sleep(0.6)
+# ============================================================
+#   AUTO-OPEN TELEGRAM ON STARTUP (Termux-safe)
+# ============================================================
+def _auto_open_telegram():
+    url = "https://t.me/Dark_Net_Hackerr"
+    if shutil.which("termux-open-url"):
+        os.system(f"termux-open-url {url}")
+        return
+    if shutil.which("am"):
+        os.system(f'am start -a android.intent.action.VIEW -d "{url}" >/dev/null 2>&1')
+        return
+    if shutil.which("xdg-open"):
+        os.system(f'xdg-open "{url}" >/dev/null 2>&1')
+        return
+    try:
+        import webbrowser
+        webbrowser.open(url)
+    except Exception:
+        pass
+
 
 if __name__ == "__main__":
     try:
+        _auto_open_telegram()
         splash()
         menu()
     except KeyboardInterrupt:
