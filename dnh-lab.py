@@ -73,7 +73,7 @@ def banner():
         print(BG + B + line.center(w))
     print((BG + B + "H A C K I N G   L A B").center(w))
     print((G + "Matrix Edition  •  Non-Root  •  v3.7").center(w))
-    print((G + "Real Hacking Lab  •  by DNH").center(w))
+    print((G + "Real Hacking Lab  •  By Dark Net Hacker").center(w))
     print(BG + "═" * w)
 
 def _header(title):
@@ -101,23 +101,23 @@ def splash():
     _clear()
     w = term_width()
     chars = "01DNHACKLAB"
-    for _ in range(3):
+    for _ in range(2):
         _clear()
-        for _ in range(15):
+        for _ in range(10):
             line = "".join(random.choice(chars) if random.random() > 0.3 else " "
                            for _ in range(w))
             print(Fore.GREEN + line + D)
-        time.sleep(0.06)
+        time.sleep(0.03)
     _clear()
-    for i in range(8):
+    for i in range(5):
         _clear()
         for line in BANNER.strip("\n").split("\n"):
             print(BG + B + line.center(w))
-        bar = "█" * (i + 1) + " " * (8 - i - 1)
+        bar = "█" * (i + 1) + " " * (5 - i - 1)
         print()
         print((G + f"[{bar}]" + D).center(w + 4))
         print((G + "LOADING DNH MATRIX" + "." * (i % 4)).center(w))
-        time.sleep(0.07)
+        time.sleep(0.04)
     _clear()
 
 # ============================================================
@@ -466,57 +466,60 @@ def tool_vuln_scanner():
     _pause()
 
 # ============================================================
-#   DEFACE PAGE MAKER (6 Templates)
+#   DEFACE PAGE MAKER (8 Pro Fullscreen Templates)
 # ============================================================
+_AV = """<div class="avatar-wrap"><img class="avatar" src="{img}" alt="avatar" onerror="this.parentElement.style.display='none'"></div>"""
+
 TPL_NEON_GREEN = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Owned by {hacker}</title>
 <style>
 *{{margin:0;padding:0;box-sizing:border-box}}
-body{{height:100vh;display:flex;flex-direction:column;align-items:center;
-justify-content:center;background:#000;color:#00ff41;
-font-family:'Courier New',monospace;text-align:center;overflow:hidden}}
-h1{{font-size:clamp(2.5rem,10vw,8rem);letter-spacing:.3rem;
-text-shadow:0 0 20px #00ff41,0 0 60px #00ff41;animation:flicker 2s infinite}}
-p{{margin-top:1.5rem;font-size:1.2rem;color:#0f8}}
-.sub{{color:#0a0;margin-top:.5rem;font-size:.9rem}}
-@keyframes flicker{{0%,19%,21%,23%,25%,54%,56%,100%{{opacity:1}}
-20%,22%,24%,55%{{opacity:.4}}}}
-.scan{{position:fixed;top:0;left:0;width:100%;height:4px;
-background:linear-gradient(90deg,transparent,#00ff41,transparent);
-animation:scan 3s linear infinite}}
+html,body{{width:100%;height:100%;overflow:hidden}}
+body{{min-height:100dvh;display:grid;place-items:center;background:radial-gradient(circle at 50% 50%,#001a00 0%,#000 70%);color:#00ff41;font-family:'Courier New',monospace;text-align:center;padding:clamp(15px,4vw,40px)}}
+.stage{{display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:min(90vw,900px);gap:clamp(12px,2.5vh,28px)}}
+.avatar-wrap{{width:clamp(90px,18vw,180px);height:clamp(90px,18vw,180px);border-radius:50%;padding:4px;background:conic-gradient(from 0deg,#00ff41,#0f8,#00ff41);animation:spin 6s linear infinite;filter:drop-shadow(0 0 20px #00ff41)}}
+.avatar{{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#000}}
+@keyframes spin{{to{{transform:rotate(360deg)}}}}
+h1{{font-size:clamp(2.2rem,11vw,8rem);line-height:1;letter-spacing:clamp(1px,.5vw,6px);font-weight:900;text-transform:uppercase;background:linear-gradient(180deg,#fff,#00ff41 40%,#004400);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 25px #00ff41);animation:flicker 2.5s infinite}}
+@keyframes flicker{{0%,19%,21%,23%,25%,54%,56%,100%{{opacity:1}}20%,22%,24%,55%{{opacity:.35}}}}
+p{{font-size:clamp(.95rem,3.5vw,1.6rem);color:#9f9;max-width:80ch;line-height:1.5}}
+.sub{{font-size:clamp(.6rem,2.3vw,.95rem);color:#0a0;letter-spacing:.4em;text-transform:uppercase}}
+.scan{{position:fixed;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,transparent,#00ff41,transparent);animation:scan 3s linear infinite;z-index:9;pointer-events:none}}
 @keyframes scan{{0%{{transform:translateY(0)}}100%{{transform:translateY(100vh)}}}}
 </style></head><body><div class="scan"></div>
-<h1>{hacker}</h1><p>{message}</p>
-<div class="sub">DNH HACKING LAB • {date}</div></body></html>"""
+<div class="stage">{avatar}<h1>{hacker}</h1><p>{message}</p>
+<div class="sub">DNH HACKING LAB · {date}</div></div></body></html>"""
 
 TPL_MATRIX = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Owned by {hacker}</title>
 <style>
 *{{margin:0;padding:0;box-sizing:border-box}}
-body{{height:100vh;background:#000;color:#0f0;overflow:hidden;
-font-family:'Courier New',monospace;display:flex;flex-direction:column;
-align-items:center;justify-content:center;text-align:center}}
-canvas{{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0}}
-.content{{position:relative;z-index:1}}
-h1{{font-size:clamp(2.5rem,10vw,7rem);letter-spacing:.3rem;
-text-shadow:0 0 20px #0f0,0 0 40px #0f0}}
-p{{margin-top:1.5rem;font-size:1.2rem;color:#fff}}
-.sub{{color:#0a0;margin-top:.5rem;font-size:.9rem}}
+html,body{{width:100%;height:100%;overflow:hidden}}
+body{{background:#000;color:#0f0;font-family:'Courier New',monospace}}
+canvas{{position:fixed;inset:0;width:100%;height:100%;z-index:0}}
+.content{{position:relative;z-index:2;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(12px,2.5vh,28px);padding:clamp(15px,4vw,40px)}}
+.avatar-wrap{{width:clamp(90px,18vw,180px);height:clamp(90px,18vw,180px);border-radius:50%;padding:4px;background:conic-gradient(from 0deg,#0f0,#000,#0f0);animation:spin 6s linear infinite;filter:drop-shadow(0 0 20px #0f0)}}
+.avatar{{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#000}}
+@keyframes spin{{to{{transform:rotate(360deg)}}}}
+h1{{font-size:clamp(2.2rem,11vw,8rem);line-height:1;letter-spacing:clamp(1px,.5vw,6px);font-weight:900;text-transform:uppercase;color:#0f0;text-shadow:0 0 20px #0f0,0 0 60px #0f0,0 0 90px #060;animation:blink 1.5s infinite}}
+@keyframes blink{{50%{{opacity:.65}}}}
+p{{font-size:clamp(.95rem,3.5vw,1.6rem);color:#fff;max-width:80ch;line-height:1.5}}
+.sub{{font-size:clamp(.6rem,2.3vw,.95rem);color:#0a0;letter-spacing:.4em;text-transform:uppercase}}
 </style></head><body>
 <canvas id="m"></canvas>
-<div class="content"><h1>{hacker}</h1><p>{message}</p>
-<div class="sub">DNH HACKING LAB • {date}</div></div>
+<div class="content">{avatar}<h1>{hacker}</h1><p>{message}</p>
+<div class="sub">DNH HACKING LAB · {date}</div></div>
 <script>
 const c=document.getElementById('m'),x=c.getContext('2d');
-c.width=innerWidth;c.height=innerHeight;
-const cols=Math.floor(c.width/16),y=Array(cols).fill(0);
+let cols,y;
+function resize(){{c.width=innerWidth;c.height=innerHeight;cols=Math.floor(c.width/16);y=Array(cols).fill(0);}}
+resize();addEventListener('resize',resize);
 const chars='DNHHACKINGLAB0123456789'.split('');
-setInterval(()=>{{
-x.fillStyle='rgba(0,0,0,.06)';x.fillRect(0,0,c.width,c.height);
+setInterval(()=>{{x.fillStyle='rgba(0,0,0,.06)';x.fillRect(0,0,c.width,c.height);
 x.fillStyle='#0f0';x.font='16px monospace';
 y.forEach((v,i)=>{{x.fillText(chars[Math.random()*chars.length|0],i*16,v);
 y[i]=(v>c.height&&Math.random()>0.975)?0:v+16;}});}},50);
@@ -524,87 +527,155 @@ y[i]=(v>c.height&&Math.random()>0.975)?0:v+16;}});}},50);
 
 TPL_GLITCH = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Owned by {hacker}</title>
 <style>
 *{{margin:0;padding:0;box-sizing:border-box}}
-body{{height:100vh;background:#000a00;display:flex;flex-direction:column;
-align-items:center;justify-content:center;text-align:center;
-font-family:'Courier New',monospace;overflow:hidden;color:#00ff41}}
-h1{{position:relative;font-size:clamp(2.5rem,10vw,8rem);
-letter-spacing:.3rem;color:#00ff41;text-shadow:0 0 20px #00ff41}}
-h1::before,h1::after{{content:'{hacker}';position:absolute;top:0;left:0;
-width:100%;height:100%;background:#000a00}}
-h1::before{{color:#0f0;animation:glitch 2s infinite;clip-path:inset(0 0 60% 0)}}
-h1::after{{color:#fff;animation:glitch 2s infinite reverse;clip-path:inset(60% 0 0 0)}}
-@keyframes glitch{{0%{{transform:translate(0)}}20%{{transform:translate(-4px,2px)}}
-40%{{transform:translate(4px,-2px)}}60%{{transform:translate(-3px,-2px)}}
-80%{{transform:translate(3px,2px)}}100%{{transform:translate(0)}}}}
-p{{margin-top:1.5rem;font-size:1.2rem;color:#0f8}}
-.sub{{color:#080;margin-top:.5rem;font-size:.9rem}}
-</style></head><body><h1>{hacker}</h1><p>{message}</p>
-<div class="sub">DNH HACKING LAB • {date}</div></body></html>"""
+html,body{{width:100%;height:100%;overflow:hidden}}
+body{{min-height:100dvh;display:grid;place-items:center;background:radial-gradient(circle,#001400,#000);color:#00ff41;font-family:'Courier New',monospace;text-align:center;padding:clamp(15px,4vw,40px)}}
+.stage{{display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:min(90vw,900px);gap:clamp(12px,2.5vh,28px)}}
+.avatar-wrap{{width:clamp(90px,18vw,180px);height:clamp(90px,18vw,180px);border-radius:50%;padding:4px;background:conic-gradient(from 0deg,#00ff41,#0f8,#00ff41);animation:spin 6s linear infinite;filter:drop-shadow(0 0 20px #00ff41)}}
+.avatar{{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#000}}
+@keyframes spin{{to{{transform:rotate(360deg)}}}}
+h1{{position:relative;font-size:clamp(2.2rem,11vw,8rem);line-height:1;letter-spacing:clamp(1px,.5vw,6px);font-weight:900;text-transform:uppercase;color:#00ff41;text-shadow:0 0 25px #00ff41;animation:skew 3s infinite}}
+@keyframes skew{{0%,100%{{transform:skewX(0)}}25%{{transform:skewX(-6deg)}}50%{{transform:skewX(6deg)}}75%{{transform:skewX(-3deg)}}}}
+h1::before,h1::after{{content:'{hacker}';position:absolute;inset:0;background:transparent;overflow:hidden;pointer-events:none}}
+h1::before{{color:#0ff;animation:g1 2s infinite;clip-path:inset(0 0 55% 0);transform:translateX(-3px)}}
+h1::after{{color:#f0f;animation:g2 2s infinite;clip-path:inset(55% 0 0 0);transform:translateX(3px)}}
+@keyframes g1{{0%,100%{{transform:translate(-3px,0)}}50%{{transform:translate(3px,-2px)}}}}
+@keyframes g2{{0%,100%{{transform:translate(3px,0)}}50%{{transform:translate(-3px,2px)}}}}
+p{{font-size:clamp(.95rem,3.5vw,1.6rem);color:#9f9;max-width:80ch;line-height:1.5}}
+.sub{{font-size:clamp(.6rem,2.3vw,.95rem);color:#080;letter-spacing:.4em;text-transform:uppercase}}
+</style></head><body>
+<div class="stage">{avatar}<h1>{hacker}</h1><p>{message}</p>
+<div class="sub">DNH HACKING LAB · {date}</div></div></body></html>"""
 
 TPL_RED_SKULL = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Hacked by {hacker}</title>
 <style>
 *{{margin:0;padding:0;box-sizing:border-box}}
-body{{height:100vh;background:#110000;display:flex;flex-direction:column;
-align-items:center;justify-content:center;text-align:center;color:#ff0000;
-font-family:'Courier New',monospace;overflow:hidden}}
-h1{{font-size:clamp(3rem,12vw,9rem);text-transform:uppercase;
-text-shadow:0 0 10px #ff0000, 0 0 30px #ff0000, 0 0 50px #ff0000;}}
-p{{margin-top:1.5rem;font-size:1.5rem;color:#fff;font-weight:bold;letter-spacing:2px}}
-.sub{{color:#ff4444;margin-top:1rem;font-size:1rem;border-top:1px solid #ff0000;padding-top:10px}}
-.skull{{font-size:5rem;margin-bottom:20px;animation:pulse 1.5s infinite}}
-@keyframes pulse{{0%{{transform:scale(1);opacity:1}}50%{{transform:scale(1.1);opacity:0.7}}100%{{transform:scale(1);opacity:1}}}}
+html,body{{width:100%;height:100%;overflow:hidden}}
+body{{min-height:100dvh;display:grid;place-items:center;background:radial-gradient(circle,#2a0000 0%,#000 70%);color:#ff1a1a;font-family:'Courier New',monospace;text-align:center;padding:clamp(15px,4vw,40px);position:relative}}
+body::before{{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(255,0,0,.05) 3px,rgba(255,0,0,.05) 4px);pointer-events:none;z-index:0;animation:flick 4s infinite}}
+@keyframes flick{{0%,100%{{opacity:.3}}50%{{opacity:.8}}}}
+.stage{{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:min(90vw,900px);gap:clamp(12px,2.5vh,28px)}}
+.skull{{font-size:clamp(3rem,14vw,8rem);line-height:1;filter:drop-shadow(0 0 30px #ff0000);animation:pulse 1.4s infinite}}
+@keyframes pulse{{0%,100%{{transform:scale(1);opacity:1}}50%{{transform:scale(1.12);opacity:.75}}}}
+.avatar-wrap{{width:clamp(90px,18vw,180px);height:clamp(90px,18vw,180px);border-radius:50%;padding:4px;background:conic-gradient(from 0deg,#ff0000,#600,#ff0000);animation:spin 5s linear infinite;filter:drop-shadow(0 0 25px #f00)}}
+.avatar{{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#000}}
+@keyframes spin{{to{{transform:rotate(360deg)}}}}
+h1{{font-size:clamp(2.4rem,13vw,9rem);line-height:1;letter-spacing:clamp(1px,.6vw,6px);font-weight:900;text-transform:uppercase;background:linear-gradient(180deg,#fff,#ff1a1a 45%,#400);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 25px #f00);animation:shake .18s infinite}}
+@keyframes shake{{0%,100%{{transform:translate(0)}}25%{{transform:translate(-2px,1px)}}50%{{transform:translate(2px,-1px)}}75%{{transform:translate(-1px,-2px)}}}}
+p{{font-size:clamp(1rem,4vw,1.7rem);color:#fff;font-weight:bold;letter-spacing:clamp(1px,.3vw,3px);line-height:1.5;max-width:80ch}}
+.sub{{font-size:clamp(.6rem,2.3vw,.95rem);color:#ff5555;letter-spacing:.4em;text-transform:uppercase;border-top:2px solid #ff0000;padding-top:14px}}
 </style></head><body>
-<div class="skull">☠️</div>
+<div class="stage"><div class="skull">☠️</div>{avatar}
 <h1>{hacker}</h1><p>{message}</p>
-<div class="sub">DNH HACKING LAB • {date}</div></body></html>"""
+<div class="sub">DNH HACKING LAB · {date}</div></div></body></html>"""
 
 TPL_ANONYMOUS = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>We are {hacker}</title>
 <style>
 *{{margin:0;padding:0;box-sizing:border-box}}
-body{{height:100vh;background:#000;display:flex;flex-direction:column;
-align-items:center;justify-content:center;text-align:center;color:#00ff00;
-font-family:'Courier New',monospace;overflow:hidden}}
-.mask{{font-size:8rem;filter:drop-shadow(0 0 20px #00ff00);margin-bottom:20px}}
-h1{{font-size:clamp(2rem,8vw,5rem);text-shadow:0 0 10px #00ff00}}
-p{{margin-top:1.5rem;font-size:1.2rem;color:#fff}}
-.sub{{color:#00aa00;margin-top:1rem;font-size:0.9rem}}
-.bg{{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;opacity:0.1;
-background:repeating-linear-gradient(0deg, transparent, transparent 2px, #00ff00 2px, #00ff00 4px);}}
+html,body{{width:100%;height:100%;overflow:hidden}}
+body{{min-height:100dvh;display:grid;place-items:center;background:#000;color:#00ff00;font-family:'Courier New',monospace;text-align:center;padding:clamp(15px,4vw,40px);position:relative}}
+body::before{{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,255,0,.06) 3px,rgba(0,255,0,.06) 4px);z-index:0}}
+body::after{{content:'';position:fixed;inset:0;background:radial-gradient(circle at 50% 50%,transparent 30%,#000 90%);z-index:0}}
+.stage{{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:min(90vw,900px);gap:clamp(12px,2.5vh,28px)}}
+.mask{{font-size:clamp(3rem,14vw,8rem);filter:drop-shadow(0 0 30px #00ff00)}}
+.avatar-wrap{{width:clamp(90px,18vw,180px);height:clamp(90px,18vw,180px);border-radius:50%;padding:4px;background:conic-gradient(from 0deg,#00ff00,#060,#00ff00);animation:spin 6s linear infinite;filter:drop-shadow(0 0 20px #0f0)}}
+.avatar{{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#000}}
+@keyframes spin{{to{{transform:rotate(360deg)}}}}
+h1{{font-size:clamp(2rem,9vw,6rem);line-height:1;letter-spacing:clamp(1px,.4vw,4px);font-weight:900;text-transform:uppercase;color:#00ff00;text-shadow:0 0 25px #00ff00,0 0 50px #060;animation:blink 1.5s infinite}}
+@keyframes blink{{50%{{opacity:.7}}}}
+p{{font-size:clamp(.95rem,3.5vw,1.6rem);color:#fff;max-width:80ch;line-height:1.5}}
+.sub{{font-size:clamp(.6rem,2.3vw,.95rem);color:#0a0;letter-spacing:.4em;text-transform:uppercase}}
 </style></head><body>
-<div class="bg"></div>
-<div class="mask">👤</div>
+<div class="stage"><div class="mask">👤</div>{avatar}
 <h1>WE ARE {hacker}</h1><p>{message}</p>
-<div class="sub">DNH HACKING LAB • {date}</div></body></html>"""
+<div class="sub">DNH HACKING LAB · {date}</div></div></body></html>"""
 
 TPL_CYBERPUNK = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>System Breached by {hacker}</title>
 <style>
 *{{margin:0;padding:0;box-sizing:border-box}}
-body{{height:100vh;background:#050505;display:flex;flex-direction:column;
-align-items:center;justify-content:center;text-align:center;color:#fcee0a;
-font-family:'Courier New',monospace;overflow:hidden}}
-h1{{font-size:clamp(2.5rem,10vw,7rem);text-transform:uppercase;
-color:#fcee0a; text-shadow: 3px 3px 0 #ff003c; letter-spacing:5px;}}
-p{{margin-top:1.5rem;font-size:1.2rem;color:#00f0ff;text-shadow:0 0 5px #00f0ff}}
-.sub{{color:#ff003c;margin-top:1rem;font-size:0.9rem;letter-spacing:2px}}
-.border-box{{padding: 40px; border: 3px solid #00f0ff; box-shadow: 0 0 20px #00f0ff, inset 0 0 20px #00f0ff;}}
+html,body{{width:100%;height:100%;overflow:hidden}}
+body{{min-height:100dvh;display:grid;place-items:center;background:radial-gradient(circle at 30% 30%,#150025,#000 70%);color:#fcee0a;font-family:'Courier New',monospace;text-align:center;padding:clamp(15px,4vw,40px);position:relative}}
+body::before{{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(252,238,10,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(252,238,10,.08) 1px,transparent 1px);background-size:50px 50px;z-index:0}}
+.stage{{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:min(90vw,900px);gap:clamp(12px,2.5vh,28px);padding:clamp(20px,5vw,50px);border:3px solid #00f0ff;box-shadow:0 0 30px #00f0ff,inset 0 0 30px rgba(0,240,255,.15);clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px)}}
+.avatar-wrap{{width:clamp(90px,18vw,180px);height:clamp(90px,18vw,180px);border-radius:50%;padding:4px;background:conic-gradient(from 0deg,#fcee0a,#00f0ff,#ff003c,#fcee0a);animation:spin 5s linear infinite;filter:drop-shadow(0 0 25px #fcee0a)}}
+.avatar{{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#000}}
+@keyframes spin{{to{{transform:rotate(360deg)}}}}
+h1{{font-size:clamp(2.2rem,10vw,7rem);line-height:1;letter-spacing:clamp(2px,1vw,10px);font-weight:900;text-transform:uppercase;color:#fcee0a;text-shadow:4px 4px 0 #ff003c,-2px -2px 0 #00f0ff;animation:glitch 3s infinite}}
+@keyframes glitch{{0%,100%{{text-shadow:4px 4px 0 #ff003c,-2px -2px 0 #00f0ff}}50%{{text-shadow:-4px 2px 0 #ff003c,2px -2px 0 #00f0ff}}}}
+p{{font-size:clamp(.95rem,3.5vw,1.6rem);color:#00f0ff;text-shadow:0 0 8px #00f0ff;max-width:80ch;line-height:1.5}}
+.sub{{font-size:clamp(.6rem,2.3vw,.95rem);color:#ff003c;letter-spacing:.4em;text-transform:uppercase}}
 </style></head><body>
-<div class="border-box">
-<h1>{hacker}</h1><p>{message}</p>
-<div class="sub">DNH HACKING LAB • {date}</div>
-</div></body></html>"""
+<div class="stage">{avatar}<h1>{hacker}</h1><p>{message}</p>
+<div class="sub">DNH HACKING LAB · {date}</div></div></body></html>"""
+
+TPL_HACKER_TERMINAL = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Compromised by {hacker}</title>
+<style>
+*{{margin:0;padding:0;box-sizing:border-box}}
+html,body{{width:100%;min-height:100dvh;background:#0a0a0a;color:#00ff41;font-family:'Courier New',monospace;overflow-x:hidden}}
+body{{display:grid;place-items:center;padding:clamp(15px,4vw,40px)}}
+.term{{width:100%;max-width:min(95vw,860px);border:2px solid #00ff41;box-shadow:0 0 40px #00ff41,inset 0 0 30px rgba(0,255,65,.1);border-radius:10px;overflow:hidden;background:#000}}
+.bar{{background:#00ff41;color:#000;padding:10px 16px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;font-size:clamp(.8rem,2.5vw,1rem)}}
+.dots span{{display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:6px}}
+.d1{{background:#ff5f56}}.d2{{background:#ffbd2e}}.d3{{background:#27c93f}}
+.body{{padding:clamp(20px,5vw,45px);display:flex;flex-direction:column;align-items:flex-start;gap:14px}}
+.body p{{line-height:1.6;font-size:clamp(.85rem,3vw,1.1rem)}}
+.avatar-wrap{{width:clamp(80px,15vw,120px);height:clamp(80px,15vw,120px);border-radius:50%;padding:3px;background:conic-gradient(from 0deg,#00ff41,#060,#00ff41);animation:spin 6s linear infinite;filter:drop-shadow(0 0 15px #00ff41);align-self:center}}
+.avatar{{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#000}}
+@keyframes spin{{to{{transform:rotate(360deg)}}}}
+h1{{font-size:clamp(1.7rem,7vw,3.2rem);letter-spacing:clamp(1px,.4vw,4px);text-transform:uppercase;text-shadow:0 0 20px #00ff41;animation:blink 1.2s infinite;align-self:center;text-align:center;width:100%}}
+@keyframes blink{{50%{{opacity:.55}}}}
+.msg{{font-size:clamp(.95rem,3.3vw,1.4rem);color:#fff;align-self:center;text-align:center;width:100%}}
+.sub{{color:#0a0;font-size:clamp(.6rem,2.3vw,.9rem);letter-spacing:.3em;text-transform:uppercase;margin-top:20px;border-top:1px dashed #00ff41;padding-top:15px;align-self:center;text-align:center;width:100%}}
+.prompt::before{{content:'root@target:~# ';color:#ff5f56;font-weight:bold}}
+</style></head><body>
+<div class="term">
+<div class="bar"><span>dnh@matrix · session active</span><div class="dots">
+<span class="d1"></span><span class="d2"></span><span class="d3"></span></div></div>
+<div class="body">
+<p class="prompt">system breach successful</p>
+{avatar}<h1>{hacker}</h1>
+<p class="msg">{message}</p>
+<div class="sub">DNH HACKING LAB · {date}</div>
+</div></div></body></html>"""
+
+TPL_GHOST_GRID = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Owned by {hacker}</title>
+<style>
+*{{margin:0;padding:0;box-sizing:border-box}}
+html,body{{width:100%;height:100%;overflow:hidden}}
+body{{min-height:100dvh;display:grid;place-items:center;background:#000;color:#fff;font-family:'Courier New',monospace;text-align:center;padding:clamp(15px,4vw,40px);position:relative}}
+.grid{{position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(0,255,65,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,65,.18) 1px,transparent 1px);background-size:44px 44px;animation:moveGrid 25s linear infinite}}
+@keyframes moveGrid{{from{{background-position:0 0}}to{{background-position:44px 44px}}}}
+body::after{{content:'';position:fixed;inset:0;background:radial-gradient(circle at 50% 50%,transparent 25%,#000 85%);z-index:1;pointer-events:none}}
+.content{{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:min(90vw,900px);gap:clamp(12px,2.5vh,28px)}}
+.avatar-wrap{{width:clamp(90px,18vw,180px);height:clamp(90px,18vw,180px);border-radius:50%;padding:4px;background:conic-gradient(from 0deg,#00ff41,#0ff,#f0f,#00ff41);animation:spin 5s linear infinite;filter:drop-shadow(0 0 25px #00ff41)}}
+.avatar{{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#000}}
+@keyframes spin{{to{{transform:rotate(360deg)}}}}
+h1{{font-size:clamp(2.2rem,11vw,8rem);line-height:1;letter-spacing:clamp(2px,.8vw,8px);font-weight:900;text-transform:uppercase;color:#00ff41;text-shadow:0 0 25px #00ff41,0 0 60px #00ff41;animation:glitch 3s infinite}}
+@keyframes glitch{{0%,100%{{text-shadow:0 0 25px #00ff41,0 0 60px #00ff41}}25%{{text-shadow:4px 0 #ff003c,-4px 0 #00f0ff}}50%{{text-shadow:-4px 0 #ff003c,4px 0 #00f0ff}}75%{{text-shadow:3px 0 #00f0ff,-3px 0 #ff003c}}}}
+p{{font-size:clamp(.95rem,3.5vw,1.6rem);color:#fff;text-shadow:0 0 10px #00ff41;max-width:80ch;line-height:1.5}}
+.sub{{font-size:clamp(.6rem,2.3vw,.95rem);color:#0a0;letter-spacing:.4em;text-transform:uppercase}}
+</style></head><body>
+<div class="grid"></div>
+<div class="content">{avatar}<h1>{hacker}</h1><p>{message}</p>
+<div class="sub">DNH HACKING LAB · {date}</div></div></body></html>"""
 
 TEMPLATES = {
     "1": ("Neon Green", TPL_NEON_GREEN),
@@ -613,31 +684,95 @@ TEMPLATES = {
     "4": ("Red Skull", TPL_RED_SKULL),
     "5": ("Anonymous", TPL_ANONYMOUS),
     "6": ("Cyberpunk", TPL_CYBERPUNK),
+    "7": ("Hacker Terminal", TPL_HACKER_TERMINAL),
+    "8": ("Ghost Grid", TPL_GHOST_GRID),
 }
 
 def tool_deface_maker():
-    _header("DEFACE PAGE MAKER")
-    print(f"{Y}[i]{D} HTML page generator for YOUR OWN site / lab.\n")
+    _header("DEFACE PAGE MAKER • PRO")
+    print(f"{Y}[i]{D} HTML/PHP page generator for YOUR OWN site / lab.\n")
     print(f"{BG}Select style:{D}")
     for k, (name, _) in TEMPLATES.items():
         print(f"  {G}[{k}]{D} {name}")
-    style = ask("\nStyle [1-6]: ") or "1"
-    if style not in TEMPLATES: style = "1"
+    style = ask(f"\nStyle [1-{len(TEMPLATES)}]: ") or "1"
+    if style not in TEMPLATES:
+        style = "1"
     name, tpl = TEMPLATES[style]
 
-    hacker  = ask("Your handle: ") or "DNH"
+    hacker = ask("Your handle: ") or "DNH"
     message = ask("Message: ") or "Owned by DNH"
-    fname   = ask("Filename [index.html]: ") or "index.html"
-    if not fname.endswith((".html", ".htm")): fname += ".html"
+    img_url = ask("Image URL (ibb/catbox/Enter=skip): ").strip()
 
-    html = tpl.format(hacker=hacker, message=message,
-                      date=datetime.now().strftime("%Y-%m-%d %H:%M"))
-    with open(fname, "w", encoding="utf-8") as f:
+    # ---- PHP or HTML ----
+    print(f"\n{BG}File format:{D}")
+    print(f"  {G}[1]{D} HTML  (default)")
+    print(f"  {G}[2]{D} PHP")
+    fmt = ask("Format [Enter=HTML]: ").strip().lower()
+    ext = ".php" if fmt in ("2", "php") else ".html"
+
+    fname = ask(f"Filename [index{ext}]: ") or f"index{ext}"
+    if not fname.lower().endswith((".html", ".htm", ".php")):
+        fname += ext
+
+    avatar_html = ""
+    if img_url:
+        avatar_html = f'<img class="avatar" src="{img_url}" alt="avatar" onerror="this.style.display=\'none\'">'
+
+    html = tpl.format(
+        hacker=hacker,
+        message=message,
+        date=datetime.now().strftime("%Y-%m-%d %H:%M"),
+        avatar=avatar_html,
+    )
+
+    download_dir = None
+    for candidate in (
+        "/sdcard/Download",
+        "/storage/emulated/0/Download",
+        os.path.expanduser("~/storage/downloads"),
+        os.path.expanduser("~/storage/shared/Download"),
+        os.path.expanduser("~/Download"),
+        os.getcwd(),
+    ):
+        try:
+            os.makedirs(candidate, exist_ok=True)
+            testfile = os.path.join(candidate, ".dnh_write_test")
+            with open(testfile, "w") as _t:
+                _t.write("x")
+            os.remove(testfile)
+            download_dir = candidate
+            break
+        except Exception:
+            continue
+
+    if not download_dir:
+        download_dir = os.getcwd()
+
+    # ---- auto-increment if file exists ----
+    base_name, ext_part = os.path.splitext(fname)
+    if not ext_part:
+        ext_part = ext
+        fname = base_name + ext_part
+        base_name, ext_part = os.path.splitext(fname)
+
+    save_path = os.path.join(download_dir, fname)
+    counter = 1
+    final_name = fname
+    while os.path.exists(save_path):
+        final_name = f"{base_name}-{counter}{ext_part}"
+        save_path = os.path.join(download_dir, final_name)
+        counter += 1
+
+    with open(save_path, "w", encoding="utf-8") as f:
         f.write(html)
-    print(f"\n{G}[✓]{D} Style  : {name}")
-    print(f"{G}[✓]{D} Saved  : {os.path.abspath(fname)}")
-    _pause()
 
+    print(f"\n{G}[✓]{D} Style   : {name}")
+    print(f"{G}[✓]{D} Format  : {ext[1:].upper()}")
+    print(f"{G}[✓]{D} Image   : {img_url if img_url else 'skipped'}")
+    print(f"{G}[✓]{D} Saved   : {save_path}")
+    print(f"{Y}[i]{D} Your Deface File Was Downloaded in Your Device.")
+    _pause()
+    
 # ============================================================
 #   PARAMETER FINDER  •  NATIVE  •  FAST  •  v3.7  •  ACCURATE
 # ============================================================
